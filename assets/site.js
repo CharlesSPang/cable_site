@@ -41,6 +41,7 @@ form.onsubmit = (event) => {
     ". " +
     details.value +
     " Please include model, volume pricing, documentation and delivery estimate.";
+  track("inquiry_prepared");
   one("#copy").textContent = "Copy request";
   one("#draft").hidden = false;
   one("#draft").scrollIntoView({ block: "nearest" });
@@ -151,6 +152,15 @@ const finder = one("#finder");
 if (finder) {
   const { family, variant, distance, unit, extra, count } = finder.elements;
   const query = new URLSearchParams(location.search);
+  const requestedFeet = Number(query.get("feet"));
+  if (
+    requestedFeet >= 1 &&
+    requestedFeet <= 1000 &&
+    Number.isInteger(requestedFeet * 10)
+  ) {
+    distance.value = requestedFeet;
+    extra.value = 0;
+  }
   function variants() {
     const options = projects[family.selectedIndex].options;
     variant.replaceChildren(
@@ -181,7 +191,7 @@ if (finder) {
     const feet = Math.ceil((meters / 0.3048) * 10 - 1e-8) / 10;
     let note = "";
     if (i === 3) {
-      const resistance = ([4.016, 2.525, 1.588][k] * 2 * feet) / 1000;
+      const resistance = (copperOhms[k] * 2 * feet) / 1000;
       note =
         "Estimated loop resistance " +
         resistance.toFixed(3) +
@@ -209,8 +219,10 @@ if (finder) {
   finder.onsubmit = (e) => {
     e.preventDefault();
     const item = calculate();
-    if (item && storeList([...readList(), item]))
+    if (item && storeList([...readList(), item])) {
+      track("project_add", { family: families[item.family].id });
       one("[role=status]").textContent = "Added to project list.";
+    }
   };
   calculate();
 }
@@ -252,12 +264,14 @@ if (one("#items")) {
       new Blob(["\ufeff", csv], { type: "text/csv;charset=utf-8" }),
     );
     a.click();
+    track("project_export");
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
   one("#quote").onclick = () => {
     const draft = one("#draft");
     form.hidden = true;
     draft.hidden = false;
+    track("inquiry_prepared");
     one("#copy").textContent = "Copy request";
     one("#draft textarea").value =
       "Please quote these cable requirements:\n" +
@@ -300,9 +314,16 @@ if (configuration) {
     one("#size").href = "/finder?type=" + i + "&option=" + k;
     one("#buy").href =
       "https://www.amazon.com/s?k=" +
-      encodeURIComponent("TELAROS " + name + (i === 1 ? " Cable" : " " + families[i].name));
+      encodeURIComponent(
+        "TELAROS " + name + (i === 1 ? " Cable" : " " + families[i].name),
+      );
   };
-  configuration.onchange = update;
+  configuration.onchange = () => {
+    update();
+    track("configuration_change", {
+      option_index: configuration.selectedIndex,
+    });
+  };
   const choice = location.hash.match(/^#choice-([0-2])$/);
   if (choice) configuration.selectedIndex = Number(choice[1]);
   update();

@@ -1,3 +1,4 @@
+export const copperOhms = [4.016, 2.525, 1.588];
 // Reference designs describe purchasing criteria, not tested TELAROS models.
 export const projects = [
   {
@@ -125,21 +126,21 @@ export const projects = [
       [
         "16 AWG copper",
         "Compact speakers",
-        "4.016 Ω per 1,000 ft",
+        copperOhms[0] + " Ω per 1,000 ft",
         "Bare wire pair",
         "Check spring clip capacity. Compare loop resistance against your amplifier guidance.",
       ],
       [
         "14 AWG copper",
         "Longer room routes",
-        "2.525 Ω per 1,000 ft",
+        copperOhms[1] + " Ω per 1,000 ft",
         "Bare wire pair",
         "Allow room for the larger jacket. Check in-wall requirements separately.",
       ],
       [
         "12 AWG copper",
         "Lower resistance runs",
-        "1.588 Ω per 1,000 ft",
+        copperOhms[2] + " Ω per 1,000 ft",
         "Bare wire pair",
         "Confirm binding post clearance before buying a thick cable.",
       ],

@@ -1,3 +1,4 @@
+import { toolLink } from "./selection-tools.mjs";
 import { cables, guides } from "./catalog.mjs";
 import { projects } from "./projects.mjs";
 export const join = (items, render) => items.map(render).join("");
@@ -26,7 +27,11 @@ const groups = [
   ["Applications", projects.map((p, i) => ["setup-" + cables[i].id, p.title])],
   [
     "Resources",
-    [["academy", "Cable Academy"], ...library.map(([id, name]) => [id, name])],
+    [
+      ["tools", "Cable tools"],
+      ["academy", "Cable Academy"],
+      ...library.map(([id, name]) => [id, name]),
+    ],
   ],
 ];
 export const nav = `<nav>${join(groups, ([title, items]) => `<details><summary>${title}</summary><div>${join(items, ([path, text]) => link(path, text))}</div></details>`)}<a href="/about">About</a></nav>`;
@@ -85,7 +90,7 @@ ${join(
     i,
   ) => `<div class="slide" ${i ? "hidden" : ""}>
 <img class="visual" src="/${image}.webp" alt="" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}>
-<div class="wrap content"><div class="kicker">${label}</div><h1>${a}<br>${b.slice(0, -1)}<b>.</b></h1><p>${text}</p><div class="links"><a class="cta" href="/${to}">${action} <span>→</span></a><a href="#catalog">Browse products</a></div></div></div>`,
+<div class="wrap content"><div class="kicker">${label}</div><${i ? "h2" : "h1"} class="headline">${a} <br>${b.slice(0, -1)}<b>.</b></${i ? "h2" : "h1"}><p>${text}</p><div class="links"><a class="cta" href="/${to}">${action} <span>→</span></a><a href="#catalog">Browse products</a></div></div></div>`,
 )}
 <div class="wrap control"><div class="steps">${join(["Connectivity", "Home cinema", "Analog audio"], (t, i) => `<button aria-label="${t}" aria-pressed="${!i}">0${i + 1} <span>${t}</span></button>`)}</div>
 <div class="rounds"><button aria-label="Previous slide">←</button><button aria-label="Next slide">→</button></div></div></section>`;
@@ -103,7 +108,7 @@ ${join(
     )}</div>`,
 )}
 </section>`;
-export const story = `<section class="feature">${picture("room0")}<div class="wrap"><div class="kicker">Installation guide</div><h2>Where did the<br>speed go?</h2><p>When a gigabit network drops to 100 Mbps, check the path from router to desk.</p>${link("setup-ethernet", "Trace your connection")}</div></section>`;
+export const story = `<section class="feature copper">${picture("copper", "Copper speaker wire")}<div class="wrap"><div class="kicker">Speaker wire calculator</div><h2>12, 14 or 16 AWG?</h2><p>Compare copper wire resistance for your speaker impedance and the distance across your room.</p><div class="links"><a class="cta" href="/speaker-wire-gauge-calculator">Calculate wire gauge →</a><a href="/tools">All cable tools</a></div></div></section>`;
 export function lessons(items) {
   return `<div class="lessons">${join(items, ([i, id, title, lead]) => `<a data-topic="${i}" href="/${id}">${picture(["hero0", "hero1", "hero2", "room3"][i])}<small>${cables[i].name}</small><h3>${title}</h3><p>${lead}</p><strong>Read guide →</strong></a>`)}</div>`;
 }
@@ -120,7 +125,7 @@ export function scene(i) {
   return `<section class="feature">${picture("room" + i)}<div class="wrap"><div class="kicker">Applications / ${c.scene}</div><h1>${p.title}</h1><p>${p.problem}</p></div></section>
  <div class="wrap route">${join(p.path, (t) => `<strong>${t}</strong>`)}</div>
  <div class="wrap layout"><div><h2>Check the signal path</h2>${join(p.steps, (step, k) => `<div class="check"><b>0${k + 1}</b><p>${step}</p></div>`)}</div>
- <aside><small>Connection guide</small><h3>${c.name}</h3><p>${c.compare}</p><a class="cta" href="/finder?type=${i}">Size my cable →</a>${link(c.id, "Compare options")}</aside></div>
+ <aside><small>Connection guide</small><h3>${c.name}</h3><p>${c.compare}</p><a class="cta" href="/finder?type=${i}">Size my cable →</a>${link(c.id, "Compare options")}${toolLink(i)}</aside></div>
  <section class="wrap section"><h2>Recommended reading</h2>${lessons(guides.filter((g) => g[0] === i))}</section>`;
 }
 export function comparison(i) {
@@ -142,4 +147,4 @@ export const project = `<section class="wrap section"><h1>Project list</h1><p>Sa
 export const support = `<article><div class="kicker">Customer support</div><h1>Buying through Amazon US</h1><h3>Find an exact match</h3><p>Check the brand, connectors, length, quantity and seller on the product page. Use the selected variant’s delivery estimate and return terms for your ZIP code. Search results can include other brands.</p><a class="cta" href="https://www.amazon.com/s?k=TELAROS">Search Amazon US →</a>
 <h3>Orders, returns & replacements</h3><p>Open Your Orders, select the item and choose the available return or support option. For a connection issue, include both device models, the ports used and what happened with a known-good cable.</p><a href="https://www.amazon.com/gp/your-account/order-history">Go to Your Orders →</a>
 <h3>Bulk pricing and documentation</h3><p>Build a list by cable type and length. Copy the request and send it via the seller profile’s Ask a Question link. Include any required listing or test report.</p>${link("project", "Open project list")}
-<h3 id="privacy">Privacy</h3><p>Search and calculations run on your device. Project selections are stored in this browser until you remove them or clear site data. Inquiry drafts stay on the page until you share them. Cloudflare processes web requests for delivery and security. Amazon handles orders and seller messages under its own privacy terms.</p></article>`;
+<h3 id="privacy">Privacy</h3><p>Search and calculations run on your device. Campaign labels are kept for this tab’s session to identify which link brought you here. Project selections are stored in this browser until you remove them or clear site data. Inquiry drafts stay on the page until you share them. Cloudflare processes web requests for delivery and security. Amazon handles orders and seller messages under its own privacy terms.</p></article>`;

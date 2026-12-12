@@ -2,7 +2,7 @@
   "name": "telaros-site",
   "private": true,
   "scripts": {
-    "build": "node build.mjs",
+    "build": "node build.mjs && node verify.mjs",
     "dev": "npm run build && wrangler dev",
     "deploy": "npm run build && wrangler deploy"
   },

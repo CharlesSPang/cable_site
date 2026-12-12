@@ -180,7 +180,7 @@ h2 {
   letter-spacing: -0.055em;
   line-height: 1.06;
 }
-.hero h1 {
+.hero .headline {
   font-size: clamp(74px, 6.9vw, 118px);
   line-height: 1.01;
   margin: 24px 0 22px;
@@ -474,7 +474,7 @@ nav details a + a {
 .saved sup {
   color: var(--orange);
 }
-.hero h1 {
+.hero .headline {
   font-size: clamp(60px, 6.15vw, 106px);
 }
 .visual {
@@ -881,7 +881,7 @@ textarea[readonly] {
     right: -6%;
     mask-image: linear-gradient(transparent, #000 23%, #000 66%, #0004);
   }
-  .hero h1 {
+  .hero .headline {
     font-size: clamp(39px, 11.3vw, 62px);
     margin: 20px 0;
   }
@@ -1031,4 +1031,206 @@ textarea[readonly] {
 }
 .variants > div:target {
   outline-offset: 3px;
+}
+.crumb {
+  font-size: 13px;
+  padding: 13px 0;
+  background: #f4f4f2;
+  color: #626262;
+}
+.crumb a {
+  margin-right: 5px;
+  font-weight: 750;
+  color: #222;
+}
+.crumb a + a {
+  margin-left: 5px;
+}
+.tool-link {
+  display: table;
+  margin: 24px 0 36px;
+  font-size: 17px;
+  font-weight: 800;
+  border-bottom: 2px solid var(--orange);
+  padding-bottom: 5px;
+}
+.toolcards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+  margin: 36px 0;
+}
+.toolcards a {
+  border-radius: 14px;
+  background: #f3f3f1;
+  overflow: hidden;
+}
+.toolcards img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2.3;
+  object-fit: cover;
+  transition: transform 0.35s;
+}
+.toolcards a:hover img {
+  transform: scale(1.04);
+}
+.toolcards a div {
+  padding: 26px;
+}
+.toolcards h3 {
+  margin: 10px 0;
+  font-size: clamp(23px, 2.2vw, 36px);
+  letter-spacing: -0.04em;
+}
+.toolcards p,
+.reading p,
+.reference p {
+  color: #555;
+  line-height: 1.7;
+}
+.bench {
+  background: #050505;
+  color: white;
+  overflow: hidden;
+}
+.bench .wrap {
+  display: grid;
+  grid-template-columns: 54% 46%;
+  align-items: center;
+}
+.bench .wrap > div {
+  padding: 60px 0 88px;
+  position: relative;
+  z-index: 1;
+}
+.bench h1 {
+  font-size: clamp(44px, 4.5vw, 77px);
+  margin: 20px 0;
+  max-width: 11em;
+}
+.bench img {
+  width: 122%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+  mask-image: linear-gradient(90deg, transparent, black 35%);
+}
+.bench p {
+  max-width: 540px;
+  color: #ddd;
+  font-size: 18px;
+}
+.instrument,
+.reference {
+  display: grid;
+  grid-template-columns: 42% 58%;
+  box-shadow: 0 14px 54px #12121210;
+  border-radius: 16px;
+  margin-top: -34px;
+  position: relative;
+  background: white;
+  border: 1px solid #ddd;
+  overflow: hidden;
+}
+.instrument > div {
+  padding: clamp(26px, 3.5vw, 64px);
+  min-width: 0;
+}
+.instrument h2,
+.reference h2 {
+  font-size: clamp(28px, 2.5vw, 44px);
+  margin-bottom: 28px;
+}
+.reading {
+  background: #f6f6f4;
+}
+.reading small {
+  display: block;
+  margin-bottom: 14px;
+}
+.reading h2 {
+  margin-bottom: 12px;
+}
+.reading .links {
+  margin-bottom: 0;
+}
+.gauge {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  margin-top: 16px;
+  gap: 6px;
+  font-size: 14px;
+}
+meter {
+  grid-column: 1/-1;
+  width: 100%;
+  height: 12px;
+  background: none;
+  border: none;
+}
+meter::-webkit-meter-bar {
+  background: #dededb;
+  border: 0;
+  height: 6px;
+}
+meter::-webkit-meter-optimum-value {
+  background: #ff6427;
+}
+.reference {
+  margin: 80px auto;
+  border: none;
+  box-shadow: none;
+  grid-template-columns: 53% 39%;
+  gap: 8%;
+  border-radius: 0;
+}
+.reference a {
+  display: table;
+  font-weight: 750;
+  margin-top: 22px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.reference h3 {
+  margin: 28px 0 8px;
+}
+.refrow {
+  padding: 16px 0;
+  border-bottom: 1px solid #ddd;
+}
+@media (max-width: 760px) {
+  .toolcards,
+  .bench .wrap,
+  .instrument,
+  .reference {
+    grid-template-columns: 1fr;
+  }
+  .bench .wrap > div {
+    padding: 40px 0 0;
+  }
+  .bench h1 {
+    font-size: 39px;
+  }
+  .bench img {
+    width: 100%;
+    height: 205px;
+    mask-image: linear-gradient(transparent, black 23%, black 78%, transparent);
+  }
+  .bench p {
+    font-size: 16px;
+  }
+  .reference {
+    margin: 44px auto;
+    gap: 34px;
+  }
+  .gauge {
+    font-size: 12px;
+  }
+  .instrument > div {
+    padding: 22px 16px;
+  }
+  .crumb {
+    font-size: 12px;
+  }
 }
