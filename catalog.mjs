@@ -25,7 +25,7 @@ export const cables = [
     compare:
       "Compare Premium High Speed for many 4K/60 setups with Ultra High Speed for higher bandwidth modes such as 4K/120. Verify the label for the exact model.",
     spec: "Digital audio and video",
-    source: "https://www.hdmi.org/spec/cables",
+    source: "https://www.hdmi.org/resource/cables",
   },
   {
     id: "rca",

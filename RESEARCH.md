@@ -1,0 +1,18 @@
+# TELAROS experience review · December 12, 2026
+
+Scope: public US pages, HTML and linked resources. No purchase, paid traffic or access to competitors' conversion data. Brand imagery and copy are original.
+
+## Paths inspected
+
+**Southwire** — [homepage](https://www.southwire.com/), [networking category](https://www.southwire.com/wire-cable/networking-audio-and-video/c/c-networking-audio-video), [data centers](https://www.southwire.com/industries/data-centers), [calculators](https://www.southwire.com/calculators), [channel locator](https://www.southwire.com/where-to-buy). Dual product/industry navigation and the substation-to-whitespace sequence make large projects legible. Calculators are first-class destinations. Locator and category page data were partly dynamic. For TELAROS, show device-to-device paths and use measured route length and resistance to support decisions. A copper ticker would say little about a finished retail patch cord.
+
+**Belden** — The US site challenged direct access (403), including [knowledge hub](https://www.belden.com/knowledge-hub). The brief supplies the homepage observations. Independently reviewed Belden's distributor pages at Mouser: [line](https://www.mouser.com/manufacturer/belden/product-line/), [solutions](https://www.mouser.com/manufacturer/belden/solutions/), [resources](https://www.mouser.com/manufacturer/belden/resources-support/), [featured products](https://www.mouser.com/manufacturer/belden/featured-products/). Technical resources split by task (application notes, blogs, catalogs), with specific issues such as welding sparks and rack cooling. Use symptom-led installation paths, separate a reference sheet from a verified listing and expose a documentation index. Avoid implying a lab test or approval.
+
+**trueCABLE** — [Cat6 collection](https://www.truecable.com/collections/cat6-cable), [Cat6A riser](https://www.truecable.com/products/cat6a-cable-riser), [comparison article](https://www.truecable.com/blogs/cable-academy/cat6-vs-cat6a), [business](https://www.truecable.com/pages/business-network-solutions). The collection separates jacket environment from shielding, then offers a finder and related lessons. Product detail links the actual PDF. The article explains equipment, PoE and distance. Business customers have a separate route. Carry the buyer's precise variant, length and quantities through to an exportable inquiry. Shipping and returns belong to the actual Amazon offer.
+
+## Acceptance and release stages
+
+1. Discovery — a buyer without a category name can pick a use case, see a connection path and reach a relevant family. A buyer with a specification can search by connector or performance. A guide links back to the decision it informs.
+2. Engineering — compare construction and constraints side by side. Check route lengths, selected performance and resistance assumptions. Download a family reference, review the appropriate marking and its scope. Check [HDMI cable types](https://www.hdmi.org/resource/cables) and [certification](https://www.hdmi.org/spec2sub/ultrahdmicables).
+3. Handoff — preserve choices across pages, export quantities, distinguish an Amazon search from seller contact. Check narrow and desktop layouts, direct URLs, 404, and Cloudflare packaging.
+4. Commercial release — replace illustrative configurations with manufacturer-approved records (SKU, revision, variants, measured drawings, environmental ratings, label and certificate scope, model PDF, photography, US ASIN, seller contact). Validate live offer, shipping and returns by ZIP. Measure finder completion, failed searches and outbound clicks with an approved analytics setup. Conversion and a 90/100 benchmark need actual shopper testing.

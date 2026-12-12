@@ -28,8 +28,48 @@ const shop = `<a class="shop" href="${amazon}" target="_blank" rel="noopener">Sh
 const search =
   '<button aria-label="Search" data-open="search"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>';
 const bulk = '<button data-open="bulk">Bulk inquiry</button>';
-const nav = `<nav><a href="/#catalog">Products</a><a href="/?by=scene#catalog">Applications</a><a href="/academy">Cable Academy</a><a href="/about">About</a></nav>`;
+import { projects } from "./projects.mjs";
+import {
+  nav,
+  utility,
+  saved,
+  footer,
+  library,
+  hero,
+  catalog,
+  academy,
+  story,
+  tools,
+  scene,
+  comparison,
+  standards,
+  finder,
+  project,
+  support,
+  join,
+} from "./sections.mjs";
+writeFileSync(
+  "dist/data.js",
+  "const projects = " +
+    JSON.stringify(projects) +
+    ";const families = " +
+    JSON.stringify(cables) +
+    ";",
+);
 const results = [
+  ...library,
+  ...projects.map((p, i) => [
+    "setup-" + cables[i].id,
+    p.title,
+    p.path.join(" "),
+  ]),
+  ...projects.flatMap((p, i) =>
+    p.options.map(([name, use, spec, ends], k) => [
+      cables[i].id + "#choice-" + k,
+      name,
+      [use, spec, ends].join(" "),
+    ]),
+  ),
   ...cables.map((c) => [
     c.id,
     c.name,
@@ -54,69 +94,24 @@ function page(id, title, description, body) {
     `<!doctype html><html lang="en-US"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>${title} | TELAROS</title>
 <meta name="description" content="${description}"><link rel="canonical" href="${url + path}">
-<meta property="og:image" content="${url}/hero0.webp"><link rel="icon" href="/icon.svg">
+<meta property="og:image" content="${url}/cover.webp"><link rel="icon" href="/icon.svg">
 <link rel="preload" href="/font.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/style.css"><script defer src="/site.js"></script></head>
-<body><header><div class="wrap bar">${brand}${nav}<div class="actions">${search}${shop}<button id="menu" aria-expanded="false" aria-label="Menu">☰</button></div></div></header>
-<main>${body}</main><footer><div class="wrap"><div class="bar">${brand}${nav}${bulk}</div>
+<link rel="stylesheet" href="/style.css"><script defer src="/data.js"></script><script defer src="/site.js"></script></head>
+<body>${utility}<header><div class="wrap bar">${brand}${nav}<div class="actions">${search}${saved}${shop}<button id="menu" aria-expanded="false" aria-label="Menu">☰</button></div></div></header>
+<main>${body}</main><footer><div class="wrap"><div class="bar">${brand}${bulk}</div>${footer}
 <p>© 2026 TELAROS &nbsp; / &nbsp; United States &nbsp; · &nbsp; Shipping, free delivery eligibility and returns vary by Amazon listing and destination.</p></div></footer>${dialogs}</body></html>`,
   );
-}
-const slides = [
-  [
-    "Every detail",
-    "connects",
-    "Explore Ethernet, HDMI, and audio cables for your home, workspace, and everything in between.",
-  ],
-  [
-    "Every frame",
-    "matters",
-    "Follow the signal from console to screen. Find the HDMI features your setup needs.",
-  ],
-  [
-    "Hear every",
-    "detail",
-    "Match your audio source to your amplifier with the right analog connections.",
-  ],
-];
-const hero = `<section class="hero" aria-label="Featured cables">
-${slides
-  .map(
-    (
-      [line, end, desc],
-      i,
-    ) => `<div class="slide" ${i ? "hidden" : ""}><img class="visual" src="/hero${i}.webp" alt="" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}><div class="wrap content">
-<div class="kicker">${["Precision wire & cable", "Video connections", "Stereo connections"][i]}</div>
-<h1>${line}<br>${end}<b>.</b></h1><p>${desc}</p>
-<a class="cta" href="${i ? "/" + cables[i].id : "#catalog"}">${i ? "Explore " + cables[i].name : "Explore products"} <span>→</span></a>
-</div></div>`,
-  )
-  .join("")}
-<div class="wrap control"><div class="steps">${slides.map((_, i) => `<button aria-label="Slide ${i + 1}" aria-pressed="${!i}">0${i + 1}</button>`).join("")}</div>
-<div class="rounds"><button aria-label="Previous slide">←</button><button aria-label="Next slide">→</button></div></div></section>`;
-function academy(all) {
-  return `<section class="learn"><div class="wrap"><div class="heading"><h2>Cable Academy</h2>${all ? "" : '<a href="/academy">All 10 guides <span class="diagonal">→</span></a>'}</div>
- ${guides
-   .filter((_, i) => all || [0, 3, 7].includes(i))
-   .map(
-     ([i, id, title]) =>
-       `<a class="row" href="/${id}"><small>${cables[i].name}</small>${title}${arrow}</a>`,
-   )
-   .join("")}</div></section>`;
 }
 page(
   "index",
   "Wire & Cable for Home, Work and Entertainment",
-  "Explore network, video and audio cables by connector, application and standard. Read practical setup guides from TELAROS.",
-  hero +
-    `
-<section class="wrap section" id="catalog"><div class="heading"><h2>Find your cable</h2>
-<div class="tabs">${["Category", "Application", "Certification"].map((t, i) => `<button data-by="${["name", "scene", "standard"][i]}" aria-pressed="${!i}">${t}</button>`).join("")}</div></div>
-<p id="note" hidden>Explore standards and verification checks by family. Certification status is pending for individual models.</p>
-<div class="cards">${cables.map((c, i) => `<a href="/${c.id}" data-name="${c.name}" data-scene="${c.scene}" data-standard="${c.standard}"><strong>${c.name}</strong>${arrow}<img src="/p${i}.webp" alt="${c.type}"></a>`).join("")}</div></section>` +
-    academy(false) +
-    `
-<div class="wrap heading section"><h2>Planning a larger project?</h2>${bulk}</div>`,
+  "Choose cables by connector and application. Compare performance and plan your installation.",
+  hero + catalog + story + academy(false) + tools,
+);
+for (const [i, [id, title, description]] of library.entries())
+  page(id, title, description, [finder, project, standards, support][i]);
+projects.forEach((p, i) =>
+  page("setup-" + cables[i].id, p.title, p.problem, scene(i)),
 );
 page(
   "academy",
@@ -129,11 +124,12 @@ for (const [i, id, title, ...paragraphs] of guides) {
     id,
     title,
     paragraphs[0],
-    `<article data-family="${i}"><a href="/academy">← Cable Academy</a><h1>${title}</h1>${paragraphs.map((p) => `<p>${p}</p>`).join("")}<a class="cta" href="/${cables[i].id}">Explore ${cables[i].name} →</a></article>`,
+    `<article data-family="${i}"><a href="/academy">← Cable Academy</a><h1>${title}</h1><img class="lead" src="/room${i}.webp" alt="">${paragraphs.map((p, k) => `<div class="check"><b>0${k + 1}</b><p>${p}</p></div>`).join("")}<a class="cta" href="/${cables[i].id}">Explore ${cables[i].name} →</a><p><a href="/setup-${cables[i].id}">${projects[i].title} →</a></p></article>`,
   );
 }
 for (const [i, c] of cables.entries()) {
   const rows = [
+    ["Example", c.type],
     ["Application", c.scene],
     ["Connection", c.ends],
     ["Reference", c.spec],
@@ -169,19 +165,48 @@ for (const [i, c] of cables.entries()) {
     )
     .moveDown()
     .text(url + "/" + c.id);
+  pdf
+    .addPage()
+    .font("Helvetica-Bold")
+    .fontSize(22)
+    .text("TELAROS / " + c.name)
+    .moveDown();
+  for (const [t, use, spec, ends, check] of projects[i].options) {
+    pdf
+      .font("Helvetica-Bold")
+      .fontSize(15)
+      .text(t)
+      .font("Helvetica")
+      .fontSize(12)
+      .text(
+        [use, spec, ends]
+          .join(" | ")
+          .replaceAll("Ω", "ohm")
+          .replaceAll("→", "to"),
+      )
+      .text(check)
+      .moveDown();
+  }
+  pdf
+    .text(projects[i].evidence)
+    .moveDown()
+    .text(
+      "Route length: __________    Quantity: __________    Model: __________",
+    );
   pdf.end();
   page(
     c.id,
-    c.type,
+    c.name,
     c.text,
-    `<section class="wrap detail section" data-family="${i}"><div><img src="/p${i}.webp" alt="${c.type}"><small>Illustrative image · Family reference</small></div><div>
- <a href="/#catalog">← Products</a><h1>${c.type}</h1><p>${c.text}</p>
- <dl>${rows.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join("")}</dl>
- <a href="/${c.id}.pdf" download>Download reference PDF ↓</a>
- ${c.source ? `<p><a href="${c.source}">${c.standard} resources <span class="diagonal">→</span></a></p>` : ""}
- <h3>Compare options</h3><p>${c.compare}</p>
- <a class="cta" href="${amazon}+${encodeURIComponent(c.name)}">Search Amazon US <span class="diagonal">→</span></a> ${bulk}</div></section>
- <section class="wrap section"><h2>Related guides</h2>${guides
+    `<section class="wrap detail section" data-family="${i}"><div class="gallery"><img src="/p${i}.webp" alt="${c.name} example">
+<div>${join(["p" + i, "room" + i, ...(i < 3 ? ["hero" + i] : [])], (image, k) => `<button aria-pressed="${!k}"><img src="/${image}.webp" alt="${["Connector", "Application", "Construction"][k]} view"></button>`)}</div><small>Illustrative images · Family reference</small></div>
+<div><a href="/#catalog">← Products</a><h1>${c.name}</h1><p>${c.text}</p>
+<label>Reference configuration<select id="configuration">${join(projects[i].options, ([t], k) => `<option value="${k}" ${k === [1, 2, 0, 0][i] ? "selected" : ""}>${t}</option>`)}</select></label>
+<a href="#compare">Compare 3 configurations ↓</a>
+<dl aria-live="polite"></dl>
+<div class="links"><a class="cta" id="size" href="/finder?type=${i}">Set length & quantity →</a><a id="buy" href="${amazon}+${encodeURIComponent(c.name)}">Search Amazon US <span class="diagonal">→</span></a></div>
+<div class="links"><a href="/${c.id}.pdf" download>Reference PDF ↓</a><a href="/standards#${c.id}">Verification guide →</a>${bulk}</div></div></section>
+ ${comparison(i)}<section class="wrap section"><a href="/setup-${c.id}">${projects[i].title} →</a><h2>Related guides</h2>${guides
    .filter((g) => g[0] === i)
    .map(([, id, title]) => `<a class="row" href="/${id}">${title}${arrow}</a>`)
    .join("")}</section>`,

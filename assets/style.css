@@ -235,13 +235,8 @@ article > button:hover {
 .steps button[aria-pressed="true"] {
   color: white;
 }
-.steps button[aria-pressed="true"]:after {
-  content: "";
-  height: 2px;
-  width: 65px;
-  background: var(--orange);
-}
 .rounds {
+  display: flex;
   gap: 12px;
 }
 .rounds button,
@@ -280,55 +275,6 @@ h2 {
 .tabs [aria-pressed="true"] {
   background: var(--ink);
   color: white;
-}
-.cards {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 18px;
-  margin-top: 34px;
-}
-.cards a {
-  background: #efeff0;
-  position: relative;
-  overflow: hidden;
-  border-radius: 12px;
-  aspect-ratio: 0.98;
-}
-.cards img {
-  width: 100%;
-  position: absolute;
-  left: 0;
-  top: 21%;
-  transition: transform 0.45s;
-  mix-blend-mode: multiply;
-  filter: brightness(1.21);
-}
-.cards strong {
-  position: absolute;
-  top: 7%;
-  left: 7%;
-  font-size: clamp(17px, 1.5vw, 26px);
-  letter-spacing: -0.04em;
-  z-index: 1;
-  max-width: 73%;
-}
-.cards span {
-  position: absolute;
-  top: 6%;
-  right: 6%;
-  width: 32px;
-  height: 32px;
-  font-size: 19px;
-  background: white;
-  border: 0;
-  z-index: 1;
-}
-.cards a:hover img {
-  transform: scale(1.07);
-}
-.cards a:hover span {
-  background: var(--orange);
-  color: black;
 }
 .learn {
   background: #f5f5f4;
@@ -457,50 +403,444 @@ textarea {
   border-top: 1px solid #ddd;
   padding: 13px 0;
 }
-@media (max-width: 1000px) {
+.utility {
+  background: #191919;
+  color: #ddd;
+  font-size: 12px;
+}
+.utility .wrap,
+.links,
+.line,
+.route {
+  display: flex;
+  gap: 26px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.utility .wrap {
+  min-height: 36px;
+}
+.utility span {
+  margin-right: auto;
+}
+nav details {
+  position: relative;
+}
+summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary:after {
+  content: "";
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg) translateY(-2px);
+}
+details[open] summary,
+summary:hover {
+  color: var(--orange);
+}
+nav details div {
+  position: absolute;
+  top: calc(100% + 18px);
+  left: -20px;
+  width: 272px;
+  padding: 10px 22px;
+  background: white;
+  color: #121212;
+  box-shadow: 0 14px 44px #0003;
+  border-radius: 8px;
+}
+nav details a {
+  padding: 13px 0;
+  display: flex;
+  justify-content: space-between;
+}
+nav details a + a {
+  border-top: 1px solid #eee;
+}
+.saved {
+  display: flex;
+  gap: 3px;
+}
+.saved sup {
+  color: var(--orange);
+}
+.hero h1 {
+  font-size: clamp(60px, 6.15vw, 106px);
+}
+.visual {
+  width: 73%;
+  right: -4%;
+  object-position: 40% 50%;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 33%);
+}
+.slide:not(:first-child) .visual {
+  width: 100%;
+  right: 0;
+  mask-image: linear-gradient(90deg, transparent, #000 85%);
+}
+.slide {
+  padding-bottom: 68px;
+}
+.links {
+  margin: 26px 0;
+  font-size: 15px;
+  font-weight: 750;
+}
+.links a:not(.cta) {
+  border-bottom: 1px solid;
+  padding: 3px 0;
+}
+.hero .links {
+  margin-bottom: 0;
+}
+.hero .cta {
+  margin: 0;
+}
+.steps button {
+  border-top: 2px solid #ffffff65;
+  padding-top: 10px;
+  min-width: 147px;
+  font: 600 13px Manrope;
+  color: #bbb;
+}
+.steps button[aria-pressed="true"] {
+  border-color: var(--orange);
+  color: var(--orange);
+}
+.steps button[aria-pressed="true"] span {
+  color: #fff;
+}
+.control {
+  bottom: 30px;
+}
+.diagonal {
+  display: inline-block;
+  transform: rotate(-45deg);
+}
+.cards,
+.directory,
+.lessons,
+.variants,
+.tools .wrap,
+.layout,
+.standard,
+.pair {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+  margin-top: 36px;
+}
+.cards a {
+  background: #f2f2f1;
+  overflow: hidden;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  padding: 23px;
+  position: relative;
+}
+.cards a div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: clamp(18px, 1.55vw, 25px);
+  letter-spacing: -0.04em;
+}
+.cards a span {
+  background: white;
+  border: 0;
+  color: black;
+  width: 32px;
+  height: 32px;
+  font-size: 20px;
+  transform: rotate(-45deg);
+  flex-shrink: 0;
+}
+.cards a p {
+  font-size: 14px;
+  color: #555;
+  margin: 5px 0 14px;
+}
+.cards img {
+  width: calc(100% + 46px);
+  margin: auto -23px -23px;
+  order: 2;
+  aspect-ratio: 1.2;
+  object-fit: cover;
+  object-position: top;
+  transition: transform 0.45s;
+  transform-origin: top;
+}
+.cards:not(.scene) img {
+  filter: brightness(1.24);
+  mix-blend-mode: multiply;
+  mask-image: linear-gradient(transparent, #000 14%);
+}
+.cards a:hover img {
+  transform: scale(1.055);
+}
+.cards a:hover span {
+  background: var(--orange);
+}
+.feature {
+  position: relative;
+  background: black;
+  color: white;
+  isolation: isolate;
+  padding: 110px 0;
+}
+.feature img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mask-image: linear-gradient(90deg, transparent, #000 95%);
+  z-index: -1;
+}
+.feature h2,
+.feature h1,
+.section h1 {
+  font-size: clamp(42px, 4.6vw, 82px);
+  margin: 18px 0;
+}
+.feature h1 {
+  max-width: 620px;
+}
+.feature p {
+  max-width: 430px;
+  color: #eee;
+  margin-bottom: 24px;
+  font-size: 19px;
+}
+.feature a,
+.tools strong {
+  font-weight: 800;
+}
+.lessons,
+.variants,
+.tools .wrap {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+}
+.lessons img,
+.lead {
+  width: 100%;
+  aspect-ratio: 1.75;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-bottom: 18px;
+}
+.lessons h3,
+.variants h3,
+aside h3,
+.tools strong {
+  font-size: clamp(21px, 1.8vw, 32px);
+  line-height: 1.18;
+  letter-spacing: -0.035em;
+  margin: 12px 0;
+}
+.lessons p,
+.tools p,
+.specs p,
+.section > p,
+.layout p,
+.standard p {
+  color: #555;
+  margin: 14px 0 22px;
+  line-height: 1.7;
+}
+.lessons a {
+  display: flex;
+  flex-direction: column;
+}
+.lessons strong,
+.variants a {
+  margin-top: auto;
+}
+.tools,
+.variants > div,
+aside {
+  background: #f4f4f2;
+  padding: 32px;
+}
+.tools .wrap {
+  margin-top: 0;
+}
+.tools p {
+  margin-bottom: 0;
+}
+.directory {
+  margin: 0 0 48px;
+}
+.directory a {
+  display: block;
+  color: #bbb;
+  font-size: 14px;
+  margin-top: 13px;
+}
+.directory a:hover {
+  color: var(--orange);
+}
+.directory h3 {
+  font-size: 16px;
+}
+.route,
+.standard,
+.line {
+  padding: 32px 0;
+  border-bottom: 1px solid #ddd;
+}
+.route strong + strong:before {
+  content: "→";
+  margin-right: 26px;
+  color: #db4600;
+}
+.layout,
+.pair,
+.standard {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6%;
+}
+.layout {
+  align-items: start;
+  margin-top: 54px;
+}
+.layout h2 {
+  font-size: clamp(30px, 3vw, 52px);
+}
+.check {
+  display: flex;
+  align-items: baseline;
+  gap: 22px;
+  padding: 15px 0;
+  border-bottom: 1px solid #ddd;
+}
+.check b {
+  color: #c13b00;
+  font: 600 16px monospace;
+}
+article .cta {
+  margin: 30px 0;
+}
+.variants > div {
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+}
+.variants > div:target,
+.standard:target {
+  outline: 2px solid var(--orange);
+  outline-offset: 6px;
+}
+.specs h2 {
+  margin-top: 20px;
+}
+aside {
+  border-radius: 14px;
+}
+aside a,
+aside button {
+  display: block;
+  margin: 18px 0;
+}
+aside a.cta {
+  display: inline-flex;
+}
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+label,
+legend,
+.variants a,
+aside a,
+.line a {
+  font-weight: 750;
+}
+.pair {
+  margin: 0;
+}
+.line {
+  justify-content: space-between;
+}
+.line button {
+  text-decoration: underline;
+}
+textarea[readonly] {
+  height: 180px;
+}
+@media (max-width: 1080px) {
   header nav {
     display: none;
   }
   .open nav {
-    position: absolute;
     display: grid;
-    top: 100%;
+    position: absolute;
     left: 0;
-    background: #080808;
+    top: 100%;
     width: 100%;
+    background: #101010;
     padding: 22px 6%;
+    max-height: 75dvh;
+    overflow: auto;
+  }
+  nav details div {
+    position: static;
+    width: 100%;
+    background: #222;
+    color: white;
+    margin-top: 14px;
   }
   #menu {
     display: block;
-    font-size: 23px;
+    font-size: 22px;
   }
   .cards {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  footer .bar,
-  footer nav {
-    flex-wrap: wrap;
-    height: auto;
-    margin-bottom: 24px;
-    gap: 24px;
-  }
-  .hero h1 {
-    font-size: 7.6vw;
-  }
-  .visual {
-    right: -9%;
-    width: 72%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .hero p {
-    max-width: 44%;
+    max-width: 43%;
+  }
+  .visual {
+    right: -10%;
+  }
+  .variants {
+    gap: 12px;
+  }
+  .variants > div {
+    padding: 18px;
   }
   .heading {
     flex-wrap: wrap;
   }
 }
-@media (max-width: 700px) {
+@media (max-width: 760px) {
+  .wrap {
+    width: 90%;
+  }
+  .utility .wrap {
+    min-height: 30px;
+    gap: 14px;
+    font-size: 11px;
+  }
+  .utility a:first-of-type {
+    display: none;
+  }
   .bar {
-    height: 68px;
+    height: 66px;
   }
   .brand {
     font-size: 19px;
@@ -510,121 +850,147 @@ textarea {
     width: 28px;
   }
   .actions {
-    gap: 14px;
+    gap: 15px;
   }
-  .actions .shop {
-    font-size: 11px;
-    padding: 7px;
-    gap: 4px;
-  }
-  .shop span {
-    font-size: 16px;
-  }
-  .slide {
-    height: 650px;
-    align-items: flex-start;
-    padding: 45px 0 0;
-  }
-  .visual {
-    width: 115%;
-    height: 54%;
-    right: -13%;
-    top: auto;
-    bottom: 0;
-    mask-image: linear-gradient(transparent, #000 21%, #000 80%, #0007);
-  }
-  .hero h1 {
-    font-size: clamp(53px, 13.4vw, 76px);
-    margin: 18px 0;
-  }
-  .hero p {
-    max-width: 375px;
-    font-size: 15px;
-  }
-  .hero .cta {
-    margin-top: 18px;
-  }
-  .cta {
-    padding: 13px 17px;
-  }
-  .control {
-    bottom: 16px;
-  }
-  .kicker,
-  .steps {
-    font-size: 11px;
-  }
-  .steps {
-    gap: 12px;
-  }
-  .steps button[aria-pressed="true"]:after {
-    width: 38px;
-  }
-  .section,
-  .learn {
-    padding: 40px 0;
-  }
-  .tabs {
-    width: 100%;
-    gap: 0;
-  }
-  .tabs button {
-    padding: 10px 0;
-    font-size: 13px;
-    flex: 1;
-  }
-  .cards {
-    gap: 10px;
-    margin-top: 20px;
-  }
-  .cards strong {
-    font-size: 16px;
-    line-height: 1.16;
-    max-width: 69%;
-  }
-  .cards span {
-    width: 23px;
-    height: 23px;
-    font-size: 16px;
-  }
-  .cards a {
-    aspect-ratio: 0.8;
-  }
-  .cards img {
-    top: 29%;
-  }
-  .detail {
-    grid-template-columns: 1fr;
-    gap: 27px;
-  }
-  .row {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 8px;
-  }
-  .row small {
-    grid-column: 1/-1;
-  }
-  article {
-    margin: 50px auto;
-    font-size: 17px;
-  }
-  dialog {
-    padding: 28px 20px;
-  }
-}
-@media (max-width: 385px) {
   .actions .shop {
     display: none;
   }
   .open .actions .shop {
     display: flex;
     position: absolute;
-    top: calc(100% + 180px);
-    right: 6%;
+    top: calc(100% + 5px);
+    left: 5%;
+    background: #121212;
+  }
+  .open nav {
+    padding-top: 70px;
+  }
+  .slide {
+    height: 675px;
+    align-items: flex-start;
+    padding: 42px 0 0;
+  }
+  .content {
+    margin: 0 auto;
+  }
+  .hero .slide .visual {
+    width: 110%;
+    height: 50%;
+    top: auto;
+    bottom: 0;
+    right: -6%;
+    mask-image: linear-gradient(transparent, #000 23%, #000 66%, #0004);
+  }
+  .hero h1 {
+    font-size: clamp(39px, 11.3vw, 62px);
+    margin: 20px 0;
   }
   .hero p {
+    max-width: 400px;
+    font-size: 15px;
+  }
+  .links {
+    gap: 14px;
     font-size: 14px;
+  }
+  .cta {
+    padding: 13px 16px;
+    gap: 14px;
+    font-size: 14px;
+  }
+  .control {
+    bottom: 18px;
+  }
+  .kicker {
+    font-size: 11px;
+  }
+  .steps {
+    gap: 12px;
+  }
+  .steps button {
+    min-width: 32px;
+  }
+  .steps span {
+    display: none;
+  }
+  .section,
+  .feature,
+  .tools {
+    padding: 42px 0;
+  }
+  .feature img {
+    mask-image: linear-gradient(90deg, #0002, #0008);
+  }
+  .tabs {
+    width: 100%;
+  }
+  .tabs button {
+    padding: 10px 0;
+    flex: 1;
+    font-size: 13px;
+  }
+  .cards,
+  .directory {
+    gap: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cards a {
+    padding: 14px;
+  }
+  .cards img {
+    width: calc(100% + 28px);
+    margin: auto -14px -14px;
+    aspect-ratio: 0.95;
+  }
+  .cards a div {
+    font-size: 16px;
+    line-height: 1.25;
+  }
+  .cards a span {
+    width: 22px;
+    height: 22px;
+    font-size: 15px;
+  }
+  .cards a p {
+    font-size: 12px;
+  }
+  .lessons,
+  .layout,
+  .variants,
+  .standard,
+  .tools .wrap,
+  .detail {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .standard h2 {
+    font-size: 30px;
+  }
+  .layout {
+    margin-top: 25px;
+  }
+  .route {
+    gap: 10px;
+    font-size: 14px;
+    flex-direction: column;
+    align-items: start;
+  }
+  .route strong + strong:before {
+    margin-right: 10px;
+  }
+  article {
+    font-size: 16px;
+    margin: 42px auto;
+  }
+  aside,
+  dialog {
+    padding: 24px 18px;
+  }
+  h1,
+  h2,
+  h3,
+  select {
+    overflow-wrap: anywhere;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -632,42 +998,37 @@ textarea {
     transition: none !important;
   }
 }
-.diagonal {
-  display: inline-block;
-  transform: rotate(-45deg);
+.gallery > img {
+  aspect-ratio: 1;
+  object-fit: cover;
 }
-.cards span.diagonal {
-  display: grid;
+.gallery > div {
+  display: flex;
+  gap: 12px;
+  margin: 12px 0;
 }
-@media (max-width: 700px) {
-  .content {
-    margin: 0 auto;
-  }
-  .visual {
-    height: 49%;
-    width: 107%;
-    right: -12%;
-  }
-  .slide {
-    height: 680px;
-  }
-  .hero h1 {
-    font-size: clamp(48px, 13.4vw, 64px);
-  }
+.gallery button {
+  width: 21%;
+  max-width: 106px;
+  padding: 3px;
+  border-radius: 12px;
+  border: 2px solid transparent;
 }
-@media (max-width: 385px) {
-  .open .actions .shop {
-    top: calc(100% + 148px);
-  }
+.gallery button[aria-pressed="true"] {
+  border-color: var(--orange);
 }
-.cards img {
-  mask-image: linear-gradient(transparent, #000 15%);
+.gallery button img {
+  aspect-ratio: 1.3;
+  display: block;
+  object-fit: cover;
+  border-radius: 8px;
 }
-@media (min-width: 701px) {
-  .slide:not(:first-child) .visual {
-    width: 56%;
-    right: -3%;
-    object-fit: contain;
-    mask-image: none;
-  }
+.detail .links button {
+  margin: 0;
+}
+.detail .links {
+  gap: 18px;
+}
+.variants > div:target {
+  outline-offset: 3px;
 }
