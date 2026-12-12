@@ -28,6 +28,7 @@ const groups = [
   [
     "Resources",
     [
+      ["cable-lab", "Cable Lab"],
       ["tools", "Cable tools"],
       ["academy", "Cable Academy"],
       ...library.map(([id, name]) => [id, name]),
@@ -143,7 +144,7 @@ export const finder = `<section class="wrap section"><div class="kicker">Plannin
 <div class="pair"><label>Distance<input name="distance" type="number" value="6" min="0.1" max="10000" step="0.1" required></label><label>Unit<select name="unit"><option value="ft">Feet</option><option value="m">Meters</option></select></label></div>
 <div class="pair"><label>Extra length (%)<input name="extra" type="number" value="10" min="0" max="100" required></label><label>Cable count<input name="count" type="number" value="1" min="1" max="9999" required></label></div></fieldset></form>
 <aside><small>Selection reference</small><div id="match" aria-live="polite"></div><button form="finder" class="cta">Add to project +</button><a href="/project">View project list →</a><p role="status"></p></aside></div></section>`;
-export const project = `<section class="wrap section"><h1>Project list</h1><p>Saved in this browser. Lengths include your allowance. Confirm stock lengths and model numbers with the seller.</p><div id="items"></div><p role="status"></p><div class="links"><a href="/finder">Add another cable →</a><button id="export">Download CSV ↓</button><button class="cta" id="quote">Prepare bulk inquiry →</button></div></section>`;
+export const project = `<section class="wrap section"><h1>Project list</h1><p>Saved in this browser. Lengths include your allowance. Confirm stock lengths and model numbers with the seller.</p><strong id="totals" hidden></strong><div id="items"></div><p role="status"></p><div class="links"><a href="/finder">Add another cable →</a><button id="export">Download CSV ↓</button><button class="cta" id="quote">Prepare bulk inquiry →</button></div></section>`;
 export const support = `<article><div class="kicker">Customer support</div><h1>Buying through Amazon US</h1><h3>Find an exact match</h3><p>Check the brand, connectors, length, quantity and seller on the product page. Use the selected variant’s delivery estimate and return terms for your ZIP code. Search results can include other brands.</p><a class="cta" href="https://www.amazon.com/s?k=TELAROS">Search Amazon US →</a>
 <h3>Orders, returns & replacements</h3><p>Open Your Orders, select the item and choose the available return or support option. For a connection issue, include both device models, the ports used and what happened with a known-good cable.</p><a href="https://www.amazon.com/gp/your-account/order-history">Go to Your Orders →</a>
 <h3>Bulk pricing and documentation</h3><p>Build a list by cable type and length. Copy the request and send it via the seller profile’s Ask a Question link. Include any required listing or test report.</p>${link("project", "Open project list")}

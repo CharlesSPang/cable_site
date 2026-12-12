@@ -10,6 +10,27 @@ one("header nav").onclick = (e) => {
 for (const trigger of all("[data-open]")) {
   trigger.onclick = () => {
     const dialog = document.getElementById(trigger.dataset.open);
+    if (dialog.id === "bulk") {
+      const chosen = one("#configuration");
+      const type = one("#finder select[name=family]");
+      if (chosen)
+        form.querySelector("select").selectedIndex = Number(
+          family.dataset.family,
+        );
+      if (type) {
+        form.querySelector("select").selectedIndex = type.selectedIndex;
+        const planned = finder.dataset.feet;
+        if (planned) {
+          form.querySelector("input").value = finder.elements.count.value;
+          const notes = form.querySelector("textarea");
+          if (!notes.value || notes.value === notes.dataset.suggested) {
+            notes.value = "Minimum " + planned + " ft per run.";
+            notes.dataset.suggested = notes.value;
+          }
+        }
+      }
+      if (chosen || type) one("#draft").hidden = true;
+    }
     dialog.showModal();
     dialog.querySelector("input,select").focus();
   };
@@ -33,14 +54,26 @@ form.oninput = () => (one("#draft").hidden = true);
 form.onsubmit = (event) => {
   event.preventDefault();
   const [type, quantity, details] = form.elements;
+  const i = type.selectedIndex;
+  const chosen = one("#configuration");
+  const finderType = one("#finder select[name=family]");
+  const option =
+    chosen && i === Number(family.dataset.family)
+      ? chosen.selectedIndex
+      : finderType?.selectedIndex === i
+        ? one("#finder select[name=variant]").selectedIndex
+        : null;
+  const selected = projects[i].options[option];
   one("#draft textarea").value =
     "Please quote " +
     quantity.value +
     " units of " +
-    type.value +
+    (selected ? selected[0] + " (" + selected[3] + ")" : type.value) +
     ". " +
     details.value +
-    " Please include model, volume pricing, documentation and delivery estimate.";
+    " " +
+    requests[i] +
+    " Please include model, volume pricing and delivery estimate.";
   track("inquiry_prepared");
   one("#copy").textContent = "Copy request";
   one("#draft").hidden = false;
@@ -175,6 +208,7 @@ if (finder) {
     ["0", "1", "2"].indexOf(query.get("option")),
   );
   function calculate() {
+    delete finder.dataset.feet;
     const output = one("#match");
     one("[role=status]").textContent = "";
     if (!finder.checkValidity()) {
@@ -210,6 +244,7 @@ if (finder) {
       note =
         "Long unbalanced runs can pick up hum. Consider balanced connections if your equipment supports them.";
     output.innerHTML = `<h2>${title}</h2><p>${ends} · ${spec}</p><h3>${feet} ft per run</h3><p>${count.value} ${count.valueAsNumber === 1 ? "run" : "runs"} · ${(feet * count.valueAsNumber).toFixed(1)} ft total · ${(feet * 0.3048 * count.valueAsNumber).toFixed(2)} m</p><p>${check} ${note}</p><a href="/${families[i].id}#compare">Compare alternatives →</a>`;
+    finder.dataset.feet = feet;
     return { family: i, variant: k, feet, count: count.valueAsNumber };
   }
   finder.oninput = (e) => {
@@ -232,15 +267,51 @@ function fields(item) {
 }
 function renderProject() {
   const items = readList();
+  const totals = one("#totals");
+  totals.hidden = !items.length;
+  const units = items.reduce((n, item) => n + item.count, 0);
+  const length = items.reduce((n, item) => n + item.count * item.feet, 0);
+  totals.textContent =
+    units +
+    " cable runs · " +
+    length.toFixed(1) +
+    " ft total · " +
+    (length * 0.3048).toFixed(2) +
+    " m";
   one("#items").innerHTML =
     items
       .map((item, i) => {
         const [name, spec, ends, feet, count] = fields(item);
-        return `<div class="line"><a href="/${families[item.family].id}#choice-${item.variant}">${name}</a><span>${spec}<br>${ends}</span><strong>${feet} ft × ${count}</strong><button data-remove="${i}">Remove</button></div>`;
+        return `<div class="line"><a href="/${families[item.family].id}#choice-${item.variant}">${name}</a><span>${spec}<br>${ends}</span><strong>${feet} ft × ${count}</strong><button data-edit="${i}" aria-expanded="false">Edit</button><button data-remove="${i}">Remove</button>
+<form hidden class="edit-line"><label>Feet per run<input type="number" name="feet" min="0.1" max="${item.family === 0 ? 328 : 66000}" step="0.1" required value="${feet}"></label><label>Quantity<input type="number" name="quantity" min="1" max="9999" required value="${count}"></label><button class="cta">Save changes</button></form></div>`;
       })
       .join("") ||
     "<h3>Your project is empty.</h3><p>Use the cable finder to save a length and quantity.</p>";
   one("#quote").hidden = one("#export").hidden = !items.length;
+  all("[data-edit]").forEach((button, i) => {
+    const editor = button.parentElement.querySelector("form");
+    button.onclick = () => {
+      editor.hidden = !editor.hidden;
+      button.setAttribute("aria-expanded", !editor.hidden);
+      button.textContent = editor.hidden ? "Edit" : "Cancel";
+      if (editor.hidden) editor.reset();
+      else editor.elements.feet.focus();
+    };
+    editor.onsubmit = (e) => {
+      e.preventDefault();
+      const updated = items.slice();
+      updated[i] = {
+        ...items[i],
+        feet: editor.elements.feet.valueAsNumber,
+        count: editor.elements.quantity.valueAsNumber,
+      };
+      if (storeList(updated)) {
+        renderProject();
+        one("[role=status]").textContent = "Project updated.";
+        all("[data-edit]")[i].focus();
+      }
+    };
+  });
   all("[data-remove]").forEach(
     (button, i) =>
       (button.onclick = () => {
@@ -283,9 +354,12 @@ if (one("#items")) {
             fields(item)[0] +
             ", minimum " +
             item.feet +
-            " ft each",
+            " ft each · " +
+            fields(item)[2],
         )
         .join("\n") +
+      "\n" +
+      [...new Set(readList().map((item) => requests[item.family]))].join("\n") +
       "\nPlease include model numbers, available lengths, price breaks, test documentation and lead time.";
     one("#bulk").showModal();
     one("#draft textarea").focus();

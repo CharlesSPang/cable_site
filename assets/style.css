@@ -1234,3 +1234,227 @@ meter::-webkit-meter-optimum-value {
     font-size: 12px;
   }
 }
+.anatomy {
+  background: #050505;
+  color: white;
+  padding: 68px 0;
+}
+.anatomy h1 {
+  font-size: clamp(42px, 5vw, 78px);
+  margin: 24px 0 16px;
+}
+.anatomy .wrap > p {
+  color: #bbb;
+  max-width: 680px;
+  font-size: 18px;
+}
+.anatomy .heading {
+  margin: 20px 0 42px;
+}
+.anatomy small {
+  color: #aaa;
+  font-size: 11px;
+  display: block;
+  letter-spacing: 1px;
+}
+.cutaway {
+  display: grid;
+  grid-template-columns: 57% 38%;
+  gap: 5%;
+  align-items: center;
+  margin: 36px 0 22px;
+}
+.plate {
+  position: relative;
+}
+.plate img {
+  width: 100%;
+  display: block;
+  mask-image: radial-gradient(ellipse at center, #000 52%, transparent 86%);
+}
+.plate button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 2px solid white;
+  background: #151515dc;
+  box-shadow: 0 0 0 6px #ffffff2b;
+  color: white;
+  font-weight: 800;
+}
+.plate button[aria-pressed="true"],
+.plate button:hover {
+  background: var(--orange);
+  color: black;
+  border-color: var(--orange);
+  box-shadow: 0 0 0 7px #ff642748;
+}
+.parts details {
+  border-top: 1px solid #444;
+  padding: 19px 0;
+}
+.parts summary {
+  font-size: clamp(18px, 1.55vw, 26px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  gap: 20px;
+}
+.parts summary span {
+  font: 14px monospace;
+  color: #999;
+}
+.parts summary:after {
+  margin-left: auto;
+}
+.parts details[open] summary span {
+  color: var(--orange);
+}
+.parts details[open] summary:after {
+  transform: rotate(225deg);
+}
+.parts p {
+  margin: 12px 0 0 37px;
+  color: #cacaca;
+  line-height: 1.7;
+}
+.parts .cta {
+  margin-top: 18px;
+}
+.worksheet {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6%;
+  align-items: start;
+}
+.worksheet h2 {
+  margin: 22px 0;
+}
+.worksheet p {
+  color: #535353;
+  line-height: 1.7;
+  margin-bottom: 22px;
+}
+.protocol {
+  background: #f4f4f2;
+  padding: 36px;
+  border-radius: 14px;
+}
+.protocol h3 {
+  margin: 0 0 14px;
+  font-size: 25px;
+}
+.protocol label {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px 0;
+  border-bottom: 1px solid #ddd;
+  font-weight: 550;
+  cursor: pointer;
+}
+.protocol input {
+  height: 20px;
+  width: 20px;
+  margin: 3px 0;
+  flex: none;
+  accent-color: #f65b19;
+}
+.protocol p {
+  margin: 18px 0 0;
+  font-size: 14px;
+}
+.protocol button {
+  margin-top: 18px;
+}
+.measure,
+.labLinks,
+.edit-line {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.measure label {
+  flex: 1;
+  min-width: 124px;
+}
+#reading {
+  display: block;
+  padding: 16px;
+  background: #fff3eb;
+  border-left: 3px solid var(--orange);
+  margin-bottom: 24px;
+}
+.worksheet textarea {
+  min-height: 150px;
+}
+.labLinks {
+  gap: 38px;
+}
+.edit-line {
+  align-items: center;
+  flex-basis: 100%;
+  background: #f4f4f2;
+  padding: 18px;
+  border-radius: 10px;
+}
+.edit-line input {
+  max-width: 165px;
+  margin-bottom: 0;
+}
+.edit-line .cta {
+  text-decoration: none;
+}
+@media (max-width: 850px) {
+  .cutaway,
+  .worksheet {
+    grid-template-columns: 100%;
+    gap: 32px;
+  }
+  .anatomy {
+    padding: 42px 0;
+  }
+  .plate button {
+    width: 34px;
+    height: 34px;
+    font-size: 14px;
+  }
+  .parts details {
+    padding: 14px 0;
+  }
+  .protocol {
+    padding: 22px;
+  }
+  .labLinks {
+    gap: 0;
+  }
+  .labLinks .tool-link {
+    margin: 12px 0;
+  }
+}
+#printSheet {
+  font-weight: 750;
+  padding: 12px;
+}
+#totals {
+  display: block;
+  background: #f5f5f3;
+  padding: 18px;
+  border-left: 3px solid var(--orange);
+}
+@media print {
+  body:has(#paper)
+    :is(.utility, header, .crumb, footer, dialog, main > section) {
+    display: none !important;
+  }
+  body #paper[hidden] {
+    display: block !important;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font:
+      12pt/1.55 Manrope,
+      Arial,
+      sans-serif;
+  }
+}

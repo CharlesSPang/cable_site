@@ -19,7 +19,9 @@ export function metadata(id, title, description) {
     article?.[0] ??
     (tool >= 0
       ? tool
-      : cables.findIndex((c) => id === c.id || id === "setup-" + c.id));
+      : cables.findIndex(
+          (c) => id === c.id || id === "setup-" + c.id || id === "lab-" + c.id,
+        ));
   const image =
     origin +
     "/" +
@@ -29,18 +31,22 @@ export function metadata(id, title, description) {
         ? "copper"
         : family >= 0
           ? "hero" + family
-          : id === "tools"
-            ? "copper"
-            : "cover") +
+          : id === "about"
+            ? "studio"
+            : id === "tools"
+              ? "copper"
+              : "cover") +
     ".webp";
   const indexable = !["404", "project"].includes(id);
-  const parent = article
-    ? ["academy", "Cable Academy"]
-    : tool >= 0
-      ? ["tools", "Cable tools"]
-      : id.startsWith("setup-")
-        ? [cables[family].id, cables[family].name]
-        : null;
+  const parent = id.startsWith("lab-")
+    ? ["cable-lab", "Cable Lab"]
+    : article
+      ? ["academy", "Cable Academy"]
+      : tool >= 0
+        ? ["tools", "Cable tools"]
+        : id.startsWith("setup-")
+          ? [cables[family].id, cables[family].name]
+          : null;
   const trail = [["", "Home"], ...(parent ? [parent] : []), [id, title]];
   const schema = [
     org,
@@ -65,7 +71,7 @@ export function metadata(id, title, description) {
   schema.push({
     "@type": article
       ? "Article"
-      : ["tools", "academy"].includes(id)
+      : ["tools", "academy", "cable-lab"].includes(id)
         ? "CollectionPage"
         : "WebPage",
     name: title,

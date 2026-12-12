@@ -1,3 +1,4 @@
+import { labs, directory, labPage, anatomy } from "./lab.mjs";
 import {
   selectors,
   toolCards,
@@ -64,10 +65,18 @@ writeFileSync(
     JSON.stringify(cables) +
     ";const copperOhms=" +
     JSON.stringify(copperOhms) +
+    ";const requests=" +
+    JSON.stringify(labs.map((l) => l.request)) +
     ";",
 );
 const results = [
   ...library,
+  ["cable-lab", "Cable Lab", "construction verification field worksheet"],
+  ...labs.map((lab, i) => [
+    "lab-" + cables[i].id,
+    lab.title,
+    lab.check + " " + lab.parts.map((p) => p[2]).join(" "),
+  ]),
   ["tools", "Cable tools", "calculators and selectors"],
   ...selectors.map((s) => [s.id, s.title, s.description]),
   ...projects.map((p, i) => [
@@ -107,7 +116,7 @@ function page(id, title, description, body) {
 <meta name="viewport" content="width=device-width, initial-scale=1">${head}
 <script defer src="/events.js"></script><link rel="icon" href="/icon.svg">
 <link rel="preload" href="/font.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/style.css"><script defer src="/data.js"></script><script defer src="/site.js"></script></head>
+<link rel="stylesheet" href="/style.css"><script defer src="/data.js"></script><script defer src="/site.js"></script>${body.includes('class="anatomy"') ? '<script defer src="/lab.js"></script>' : ""}</head>
 <body>${utility}<header><div class="wrap bar">${brand}${nav}<div class="actions">${search}${saved}${shop}<button id="menu" aria-expanded="false" aria-label="Menu">☰</button></div></div></header>
 <main>${crumb}${body}</main><footer><div class="wrap"><div class="bar">${brand}${bulk}</div>${footer}
 <p>© 2026 TELAROS &nbsp; / &nbsp; United States &nbsp; · &nbsp; Shipping, free delivery eligibility and returns vary by Amazon listing and destination.</p></div></footer>${dialogs}</body></html>`,
@@ -117,7 +126,7 @@ page(
   "index",
   "Wire & Cable for Home, Work and Entertainment",
   "Choose cables by connector and application. Compare performance and plan your installation.",
-  hero + catalog + story + academy(false) + tools,
+  hero + catalog + anatomy(0, true) + academy(false) + story + tools,
 );
 for (const [i, [id, title, description]] of library.entries())
   page(id, title, description, [finder, project, standards, support][i]);
@@ -219,7 +228,7 @@ for (const [i, c] of cables.entries()) {
     c.name,
     c.text,
     `<section class="wrap detail section" data-family="${i}"><div class="gallery"><img src="/p${i}.webp" alt="${c.name} example">
-<div>${join(["p" + i, "room" + i, ...(i < 3 ? ["hero" + i] : [])], (image, k) => `<button aria-pressed="${!k}"><img src="/${image}.webp" alt="${["Connector", "Application", "Construction"][k]} view"></button>`)}</div><small>Illustrative images · Family reference</small></div>
+<div>${join(["p" + i, "room" + i, labs[i].image], (image, k) => `<button aria-pressed="${!k}"><img src="/${image}.webp" alt="${["Connector", "Application", "Construction"][k]} view"></button>`)}</div><small>Illustrative images · Family reference</small></div>
 <div><a href="/#catalog">← Products</a><h1>${c.name}</h1><p>${c.text}</p>
 <label>Reference configuration<select id="configuration">${join(projects[i].options, ([t], k) => `<option value="${k}" ${k === initial ? "selected" : ""}>${t}</option>`)}</select></label>
 <a href="#compare">Compare 3 configurations ↓</a>
@@ -235,17 +244,28 @@ for (const [i, c] of cables.entries()) {
     )}</dl>
 <div class="links"><a class="cta" id="size" href="/finder?type=${i}&option=${initial}">Set length & quantity →</a><a id="buy" href="${amazon}+${encodeURIComponent(c.name)}">Search Amazon US <span class="diagonal">→</span></a></div>
 <div class="links"><a href="/${c.id}.pdf" download>Reference PDF ↓</a><a href="/standards#${c.id}">Verification guide →</a>${bulk}</div></div></section>
- <div class="wrap">${toolLink(i)}</div>${comparison(i)}<section class="wrap section"><a href="/setup-${c.id}">${projects[i].title} →</a><h2>Related guides</h2>${guides
+ <div class="wrap labLinks">${toolLink(i)}<a class="tool-link" href="/lab-${c.id}">${labs[i].title} →</a></div>${comparison(i)}<section class="wrap section"><a href="/setup-${c.id}">${projects[i].title} →</a><h2>Related guides</h2>${guides
    .filter((g) => g[0] === i)
    .map(([, id, title]) => `<a class="row" href="/${id}">${title}${arrow}</a>`)
    .join("")}</section>`,
   );
 }
 page(
+  "cable-lab",
+  "Cable Lab | Construction and field checks",
+  "Explore four cable constructions, interpret test reports and download your own inspection worksheet.",
+  directory,
+);
+labs.forEach((l, i) =>
+  page("lab-" + cables[i].id, l.title, l.lead, labPage(i)),
+);
+page(
   "about",
   "About TELAROS",
   "Wire and cable selection for US homes and workspaces.",
-  `<article><div class="kicker">About TELAROS</div><h1>From one end to the other.</h1><p>TELAROS focuses on the cables behind home networks, gaming displays and stereo systems in the United States.</p><p>Start with the ports you have, measure the route between them and check the performance your equipment supports. Our guides walk through each decision, from speaker wire gauge to HDMI bandwidth.</p><h3>Buying through Amazon US</h3><p>Our catalog illustrates cable families. Check the exact product listing for available lengths, verified ratings, pricing, free shipping eligibility and return windows.</p>${shop} ${bulk}</article>`,
+  `<section class="feature"><img src="/studio.webp" alt="Connecting an Ethernet patch cord in a home studio"><div class="wrap"><div class="kicker">About TELAROS</div><h1>From one end<br>to the other.</h1><p>Wire and cable for the rooms where you work, listen and play.</p></div></section>
+  <section class="wrap reference"><div><h2>It starts with the room.</h2><p>Behind a wall-mounted TV, the space for a plug can matter as much as the bandwidth on the box. Across a listening room, an extra ten feet of speaker wire can change which gauge makes sense.</p><p>At TELAROS we start with those constraints. Our guides connect the equipment you own to the distances, connectors and ratings that shape a purchase.</p><a href="/finder">Plan a connection →</a></div>
+  <div><h2>What we publish</h2><p>Our reference designs describe cable families. The exact model, length and supporting documents determine the ratings you can rely on. Cable Lab shows how to check them.</p><a href="/cable-lab">Inside Cable Lab →</a><a href="/standards">Documentation guide →</a><a href="/support">Buying through Amazon US →</a></div></section>`,
 );
 page(
   "404",
