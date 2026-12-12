@@ -2378,3 +2378,28 @@ h3 {
     min-height: 44px;
   }
 }
+
+/* Keep the language control available outside the collapsed mobile menu. */
+#locale {
+  width: auto;
+  padding: 4px 3px;
+  min-height: 32px;
+  border: 0;
+  margin: 0;
+  color: white;
+  background: #191919;
+  font: inherit;
+  cursor: pointer;
+}
+#locale:hover { background: #353535; }
+#locale:focus-visible { outline: 2px solid currentColor; }
+html:not(:lang(en)) :is(h1,h2,h3) {
+  letter-spacing: -0.015em;
+  line-height: 1.22;
+  text-wrap: balance;
+}
+html:not(:lang(en)) :is(p, li, dd) { line-height: 1.75; }
+html:lang(ko) body { word-break: keep-all; overflow-wrap: anywhere; }
+@media (max-width: 400px) {
+  .utility .wrap { gap: 8px; }
+}

@@ -52,6 +52,6 @@ document.addEventListener("click", (e) => {
     });
   else if (link.hasAttribute("download") && link.pathname.endsWith(".pdf"))
     track("reference_download", { document_path: link.pathname });
-  else if (link.pathname === "/finder" && link.closest(".reading"))
+  else if (link.pathname.endsWith("/finder") && link.closest(".reading"))
     track("tool_to_finder");
 });

@@ -1,3 +1,18 @@
+function t(key) {
+  return messages[key] ?? key;
+}
+const picker = document.querySelector("#locale");
+picker.onchange = () => {
+  const url = new URL(location.href);
+  url.pathname = picker.value + url.pathname.slice(localeRoot.length);
+  const variant = document.querySelector("#configuration");
+  if (variant && (!url.hash || url.hash.startsWith("#choice-")))
+    url.hash = "choice-" + variant.selectedIndex;
+  location.assign(url);
+};
+window.addEventListener("pageshow", () => {
+  picker.value = localeRoot;
+});
 const one = (selector) => document.querySelector(selector);
 const all = (selector) => [...document.querySelectorAll(selector)];
 const menu = one("#menu");
@@ -55,7 +70,7 @@ for (const trigger of all("[data-open]")) {
           form.querySelector("input").value = finder.elements.count.value;
           const notes = form.querySelector("textarea");
           if (!notes.value || notes.value === notes.dataset.suggested) {
-            notes.value = "Minimum " + planned + " ft per run.";
+            notes.value = t("Minimum ") + planned + t(" ft per run.");
             notes.dataset.suggested = notes.value;
           }
         }
@@ -83,7 +98,11 @@ for (const dialog of all("dialog")) {
 }
 const searchBox = one("#search input");
 const results = all("[data-keys]");
-const normalize = (value) => value.toLowerCase().replace(/[^a-z0-9]+/g, "");
+const normalize = (value) =>
+  value
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, "");
 function search() {
   const terms = searchBox.value.trim().split(/\s+/).map(normalize);
   const matches = results.filter((item) => {
@@ -93,12 +112,13 @@ function search() {
   });
   one("#search p").hidden = matches.length > 0;
   one("#resultCount").textContent =
-    matches.length + " " + (matches.length === 1 ? "result" : "results");
+    matches.length + " " + (matches.length === 1 ? t("result") : t("results"));
   one("#results").scrollTop = 0;
 }
 searchBox.oninput = search;
 search();
 one("#search").onkeydown = (e) => {
+  if (e.isComposing) return;
   const matches = results.filter((item) => !item.hidden);
   if (e.key === "Enter" && e.target === searchBox) {
     e.preventDefault();
@@ -145,17 +165,18 @@ form.onsubmit = (event) => {
         : null;
   const selected = projects[i].options[option];
   one("#draft textarea").value =
-    "Please quote " +
+    t("Please quote these cable requirements") +
+    ": " +
     quantity.value +
-    " units of " +
+    " × " +
     (selected ? selected[0] + " (" + selected[3] + ")" : type.value) +
     ". " +
     details.value +
     " " +
     requests[i] +
-    " Please include model, volume pricing and delivery estimate.";
+    t(" Please include model, volume pricing and delivery estimate.");
   track("inquiry_prepared");
-  one("#copy").textContent = "Copy request";
+  one("#copy").textContent = t("Copy request");
   one("#draft").hidden = false;
   one("#draft").scrollIntoView({ block: "nearest" });
 };
@@ -163,10 +184,10 @@ one("#copy").onclick = async (event) => {
   const draft = one("#draft textarea");
   try {
     await navigator.clipboard.writeText(draft.value);
-    event.target.textContent = "Copied";
+    event.target.textContent = t("Copied");
   } catch {
     draft.select();
-    event.target.textContent = "Select and copy text";
+    event.target.textContent = t("Select and copy text");
   }
 };
 if (one(".hero")) {
@@ -291,8 +312,9 @@ function storeList(items) {
     updateCount();
     return true;
   } catch {
-    one("[role=status]").textContent =
-      "Browser storage is unavailable. Allow site storage to save your project.";
+    one("[role=status]").textContent = t(
+      "Browser storage is unavailable. Allow site storage to save your project.",
+    );
     return false;
   }
 }
@@ -339,7 +361,7 @@ if (finder) {
     const output = one("#match");
     one("[role=status]").textContent = "";
     if (!finder.checkValidity()) {
-      output.textContent = "Check the route and quantity fields.";
+      output.textContent = t("Check the route and quantity fields.");
       return;
     }
     one("#matchImage").src = "/p" + family.selectedIndex + ".webp";
@@ -355,23 +377,29 @@ if (finder) {
     if (i === 3) {
       const resistance = (copperOhms[k] * 2 * feet) / 1000;
       note =
-        "Estimated loop resistance " +
+        t("Estimated loop resistance ") +
         resistance.toFixed(3) +
-        " Ω per run, using twice the cut length and nominal copper resistance at 20 °C. Check actual wire specifications.";
+        t(
+          " Ω per run, using twice the cut length and nominal copper resistance at 20 °C. Check actual wire specifications.",
+        );
     } else if (i === 0 && feet * 0.3048 > 100) {
-      output.textContent =
-        "This route exceeds a standard 100 m copper Ethernet channel. Review fiber or intermediate network equipment before choosing a patch cord.";
+      output.textContent = t(
+        "This route exceeds a standard 100 m copper Ethernet channel. Review fiber or intermediate network equipment before choosing a patch cord.",
+      );
       return;
     } else if (i === 0 && meters > 10)
-      note =
-        "For a long link, plan a fixed cable with patch cords at each end. Review total channel limits and stranded cord derating.";
+      note = t(
+        "For a long link, plan a fixed cable with patch cords at each end. Review total channel limits and stranded cord derating.",
+      );
     else if (i === 1 && meters > 5)
-      note =
-        "Check tested bandwidth at this length and whether an active or directional cable is needed.";
+      note = t(
+        "Check tested bandwidth at this length and whether an active or directional cable is needed.",
+      );
     else if (i === 2 && meters > 5)
-      note =
-        "Long unbalanced runs can pick up hum. Consider balanced connections if your equipment supports them.";
-    output.innerHTML = `<h2>${title}</h2><p>${ends} · ${spec}</p><h3>${feet} ft per run</h3><p>${count.value} ${count.valueAsNumber === 1 ? "run" : "runs"} · ${(feet * count.valueAsNumber).toFixed(1)} ft total · ${(feet * 0.3048 * count.valueAsNumber).toFixed(2)} m</p><p>${check} ${note}</p><a href="/${families[i].id}#compare">Compare alternatives →</a>`;
+      note = t(
+        "Long unbalanced runs can pick up hum. Consider balanced connections if your equipment supports them.",
+      );
+    output.innerHTML = `<h2>${title}</h2><p>${ends} · ${spec}</p><h3>${feet} ft ${t("per run")}</h3><p>${count.value} ${count.valueAsNumber === 1 ? t("run") : t("runs")} · ${(feet * count.valueAsNumber).toFixed(1)} ${t("ft total ·")} ${(feet * 0.3048 * count.valueAsNumber).toFixed(2)} m</p><p>${check} ${note}</p><a href="${localeRoot}/${families[i].id}#compare">${t("Compare alternatives →")}</a>`;
     finder.dataset.feet = feet;
     return { family: i, variant: k, feet, count: count.valueAsNumber };
   }
@@ -384,7 +412,7 @@ if (finder) {
     const item = calculate();
     if (item && storeList([...readList(), item])) {
       track("project_add", { family: families[item.family].id });
-      one("[role=status]").textContent = "Added to project list.";
+      one("[role=status]").textContent = t("Added to project list.");
     }
   };
   calculate();
@@ -401,20 +429,20 @@ function renderProject() {
   const length = items.reduce((n, item) => n + item.count * item.feet, 0);
   totals.textContent =
     units +
-    " cable runs · " +
+    t(" cable runs · ") +
     length.toFixed(1) +
-    " ft total · " +
+    t(" ft total · ") +
     (length * 0.3048).toFixed(2) +
     " m";
   one("#items").innerHTML =
     items
       .map((item, i) => {
         const [name, spec, ends, feet, count] = fields(item);
-        return `<div class="line"><img alt="" src="/p${item.family}.webp"><a href="/${families[item.family].id}#choice-${item.variant}">${name}</a><span>${spec}<br>${ends}</span><strong>${feet} ft × ${count}</strong><button data-edit="${i}" aria-expanded="false">Edit</button><button data-remove="${i}">Remove</button>
-<form hidden class="edit-line"><label>Feet per run<input type="number" name="feet" min="0.1" max="${item.family === 0 ? 328 : 66000}" step="0.1" required value="${feet}"></label><label>Quantity<input type="number" name="quantity" min="1" max="9999" required value="${count}"></label><button class="cta">Save changes</button></form></div>`;
+        return `<div class="line"><img alt="" src="/p${item.family}.webp"><a href="${localeRoot}/${families[item.family].id}#choice-${item.variant}">${name}</a><span>${spec}<br>${ends}</span><strong>${feet} ft × ${count}</strong><button data-edit="${i}" aria-expanded="false">${t("Edit")}</button><button data-remove="${i}">${t("Remove")}</button>
+<form hidden class="edit-line"><label>${t("Feet per run")}<input type="number" name="feet" min="0.1" max="${item.family === 0 ? 328 : 66000}" step="0.1" required value="${feet}"></label><label>${t("Quantity")}<input type="number" name="quantity" min="1" max="9999" required value="${count}"></label><button class="cta">${t("Save changes")}</button></form></div>`;
       })
       .join("") ||
-    '<div class="empty"><img src="/cover.webp" alt=""><div><h3>Your project is empty</h3><p>Choose a cable, set a length and save your first run.</p><a class="cta" href="/finder">Find my cable →</a></div></div>';
+    `<div class="empty"><img src="/cover.webp" alt=""><div><h3>${t("Your project is empty")}</h3><p>${t("Choose a cable, set a length and save your first run.")}</p><a class="cta" href="${localeRoot}/finder">${t("Find my cable →")}</a></div></div>`;
   one("#items ~ .links").hidden = !items.length;
   one("#quote").hidden = one("#export").hidden = !items.length;
   all("[data-edit]").forEach((button, i) => {
@@ -422,7 +450,7 @@ function renderProject() {
     button.onclick = () => {
       editor.hidden = !editor.hidden;
       button.setAttribute("aria-expanded", !editor.hidden);
-      button.textContent = editor.hidden ? "Edit" : "Cancel";
+      button.textContent = editor.hidden ? t("Edit") : t("Cancel");
       if (editor.hidden) editor.reset();
       else editor.elements.feet.focus();
     };
@@ -436,7 +464,7 @@ function renderProject() {
       };
       if (storeList(updated)) {
         renderProject();
-        one("[role=status]").textContent = "Project updated.";
+        one("[role=status]").textContent = t("Project updated.");
         all("[data-edit]")[i].focus();
       }
     };
@@ -452,7 +480,7 @@ if (one("#items")) {
   renderProject();
   one("#export").onclick = () => {
     const rows = [
-      ["Cable", "Reference", "Ends", "Feet per run", "Quantity"],
+      [t("Cable"), t("Reference"), t("Ends"), t("Feet per run"), t("Quantity")],
       ...readList().map(fields),
     ];
     const csv = rows
@@ -472,24 +500,30 @@ if (one("#items")) {
     form.hidden = true;
     draft.hidden = false;
     track("inquiry_prepared");
-    one("#copy").textContent = "Copy request";
+    one("#copy").textContent = t("Copy request");
     one("#draft textarea").value =
-      "Please quote these cable requirements:\n" +
+      t("Please quote these cable requirements") +
+      ":\n" +
       readList()
         .map(
           (item) =>
             item.count +
             " × " +
             fields(item)[0] +
-            ", minimum " +
+            ", " +
+            t("minimum") +
+            " " +
             item.feet +
-            " ft each · " +
+            t(" ft each · ") +
             fields(item)[2],
         )
         .join("\n") +
       "\n" +
       [...new Set(readList().map((item) => requests[item.family]))].join("\n") +
-      "\nPlease include model numbers, available lengths, price breaks, test documentation and lead time.";
+      "\n" +
+      t(
+        "Please include model numbers, available lengths, price breaks, test documentation and lead time.",
+      );
     one("#bulk").showModal();
     one("#draft textarea").focus();
   };
@@ -509,20 +543,17 @@ if (configuration) {
     );
     const [name, use, spec, ends, check] = detail.options[k];
     one(".detail dl").innerHTML = [
-      ["Best for", use],
-      ["Connection", ends],
-      ["Reference", spec],
-      ["Check before buying", check],
-      ["Certification", "Verify exact model and length"],
+      [t("Best for"), use],
+      [t("Connection"), ends],
+      [t("Reference"), spec],
+      [t("Check before buying"), check],
+      [t("Certification"), t("Verify exact model and length")],
     ]
       .map(([key, value]) => `<div><dt>${key}</dt><dd>${value}</dd></div>`)
       .join("");
-    one("#size").href = "/finder?type=" + i + "&option=" + k;
+    one("#size").href = localeRoot + "/finder?type=" + i + "&option=" + k;
     one("#buy").href =
-      "https://www.amazon.com/s?k=" +
-      encodeURIComponent(
-        "TELAROS " + name + (i === 1 ? " Cable" : " " + families[i].name),
-      );
+      "https://www.amazon.com/s?k=" + encodeURIComponent(marketNames[i][k]);
   };
   configuration.onchange = () => {
     update();

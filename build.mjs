@@ -1,3 +1,4 @@
+import { localize } from "./localize.mjs";
 import { guidePage } from "./editorial.mjs";
 import { labs, directory, labPage, anatomy } from "./lab.mjs";
 import {
@@ -58,18 +59,6 @@ import {
   support,
   join,
 } from "./sections.mjs";
-writeFileSync(
-  "dist/data.js",
-  "const projects = " +
-    JSON.stringify(projects) +
-    ";const families = " +
-    JSON.stringify(cables) +
-    ";const copperOhms=" +
-    JSON.stringify(copperOhms) +
-    ";const requests=" +
-    JSON.stringify(labs.map((l) => l.request)) +
-    ";",
-);
 const results = [
   ...library,
   ["cable-lab", "Cable Lab", "construction verification field worksheet"],
@@ -153,72 +142,6 @@ for (const [i, id, title, ...paragraphs] of guides) {
 for (const [i, c] of cables.entries()) {
   const initial = [1, 2, 0, 0][i];
   const [, use, spec, ends, check] = projects[i].options[initial];
-  const rows = [
-    ["Example", c.type],
-    ["Application", c.scene],
-    ["Connection", c.ends],
-    ["Reference", c.spec],
-    ["Check before buying", c.check],
-    ["Certification", "Pending model verification"],
-  ];
-  const pdf = new PDFDocument({ margin: 54 });
-  pdf.pipe(createWriteStream("dist/" + c.id + ".pdf"));
-  pdf
-    .fillColor("#ce4107")
-    .fontSize(18)
-    .text("TELAROS   /   SELECTION GUIDE")
-    .moveDown()
-    .fillColor("#181818")
-    .fontSize(28)
-    .text(c.type)
-    .moveDown()
-    .fontSize(13)
-    .text(c.text)
-    .moveDown();
-  for (const [label, value] of rows)
-    pdf
-      .font("Helvetica-Bold")
-      .text(label)
-      .font("Helvetica")
-      .text(value)
-      .moveDown();
-  pdf
-    .text(c.compare)
-    .moveDown()
-    .text(
-      "Family reference only. Confirm the exact model and ratings before purchase.",
-    )
-    .moveDown()
-    .text(url + "/" + c.id);
-  pdf
-    .addPage()
-    .font("Helvetica-Bold")
-    .fontSize(22)
-    .text("TELAROS / " + c.name)
-    .moveDown();
-  for (const [t, use, spec, ends, check] of projects[i].options) {
-    pdf
-      .font("Helvetica-Bold")
-      .fontSize(15)
-      .text(t)
-      .font("Helvetica")
-      .fontSize(12)
-      .text(
-        [use, spec, ends]
-          .join(" | ")
-          .replaceAll("Ω", "ohm")
-          .replaceAll("→", "to"),
-      )
-      .text(check)
-      .moveDown();
-  }
-  pdf
-    .text(projects[i].evidence)
-    .moveDown()
-    .text(
-      "Route length: __________    Quantity: __________    Model: __________",
-    );
-  pdf.end();
   page(
     c.id,
     c.name,
@@ -271,12 +194,87 @@ page(
   '<section class="feature"><img src="/hero1.webp" alt=""><div class="wrap"><div class="kicker">Error 404</div><h1>Page not found</h1><p>Find a cable by device or browse the catalog.</p><div class="links"><a class="cta" href="/finder">Find my cable →</a><a href="/#catalog">Browse products</a></div></div></section>',
 );
 writeFileSync(
-  "dist/sitemap.xml",
-  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-    pages.map((p) => "<url><loc>" + url + p + "</loc></url>").join("") +
-    "</urlset>",
-);
-writeFileSync(
   "dist/robots.txt",
   "User-agent: *\nAllow: /\nSitemap: " + url + "/sitemap.xml",
+);
+
+function guide(c, project, root, t) {
+  const rows = [
+    ["Example", c.type],
+    ["Application", c.scene],
+    ["Connection", c.ends],
+    ["Reference", c.spec],
+    ["Check before buying", c.check],
+    ["Certification", "Pending model verification"],
+  ];
+  const regular = root ? "locales/fonts" + root + ".otf" : "Helvetica";
+  const bold = root ? regular : "Helvetica-Bold";
+  const pdf = new PDFDocument({ margin: 54 });
+  pdf.font(regular);
+  pdf.pipe(createWriteStream("dist" + root + "/" + c.id + ".pdf"));
+  pdf
+    .fillColor("#ce4107")
+    .fontSize(18)
+    .text("TELAROS   /   " + t("Selection guide").toUpperCase())
+    .moveDown()
+    .fillColor("#181818")
+    .fontSize(28)
+    .text(c.type)
+    .moveDown()
+    .fontSize(13)
+    .text(c.text)
+    .moveDown();
+  for (const [label, value] of rows)
+    pdf.font(bold).text(t(label)).font(regular).text(t(value)).moveDown();
+  pdf
+    .text(c.compare)
+    .moveDown()
+    .text(
+      t(
+        "Family reference only. Confirm the exact model and ratings before purchase.",
+      ),
+    )
+    .moveDown()
+    .text(url + root + "/" + c.id);
+  pdf
+    .addPage()
+    .font(bold)
+    .fontSize(22)
+    .text("TELAROS / " + c.name)
+    .moveDown();
+  for (const [name, use, spec, ends, check] of project.options) {
+    pdf
+      .font(bold)
+      .fontSize(15)
+      .text(name)
+      .font(regular)
+      .fontSize(12)
+      .text(
+        [use, spec, ends]
+          .join(" | ")
+          .replaceAll("Ω", "ohm")
+          .replaceAll("→", "to"),
+      )
+      .text(check)
+      .moveDown();
+  }
+  pdf
+    .text(project.evidence)
+    .moveDown()
+    .text(
+      ["Route length", "Quantity", "Model"]
+        .map((key) => t(key) + ": __________")
+        .join("    "),
+    );
+  pdf.end();
+}
+localize(
+  {
+    projects,
+    families: cables,
+    copperOhms,
+    requests: labs.map((l) => l.request),
+  },
+  pages,
+  guide,
 );

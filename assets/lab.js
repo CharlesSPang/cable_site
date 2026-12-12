@@ -21,31 +21,31 @@ if (sheet) {
   const reading = one("#reading");
   function calculate() {
     if (!controls.every((field) => field.checkValidity()))
-      return "Enter the values above to calculate a result.";
+      return t("Enter the values above to calculate a result.");
     if (controls.length === 2) {
       const margin = controls[0].valueAsNumber - controls[1].valueAsNumber;
-      return `${margin.toFixed(2)} dB margin · ${margin < 0 ? "Above the loss limit" : "Within the loss limit"} for this reading only. Margin = maximum − measured.`;
+      return `${margin.toFixed(2)} ${t("dB margin ·")} ${margin < 0 ? t("Above the loss limit") : t("Within the loss limit")} ${t("for this reading only. Margin = maximum − measured.")}`;
     }
     const [gauge, dcr, unit] = controls;
     const nominal = copperOhms[gauge.selectedIndex];
     const normalized =
       dcr.valueAsNumber * (unit.selectedIndex === 1 ? 0.3048 : 1);
     const difference = (normalized / nominal - 1) * 100;
-    return `${normalized.toFixed(3)} Ω / 1,000 ft · ${difference > 0 ? "+" : ""}${difference.toFixed(1)}% vs. nominal copper at ${nominal} Ω / 1,000 ft. Resistance alone cannot establish conductor material.`;
+    return `${normalized.toFixed(3)} Ω / 1,000 ft · ${difference > 0 ? "+" : ""}${difference.toFixed(1)}% ${t("vs. nominal copper at")} ${nominal} Ω / 1,000 ft. ${t("Resistance alone cannot establish conductor material.")}`;
   }
   function refresh() {
     if (reading) reading.textContent = calculate();
     one(".protocol [role=status]").textContent =
       boxes.filter((box) => box.checked).length +
-      " of " +
+      " / " +
       boxes.length +
-      " steps recorded";
+      t(" steps recorded");
   }
   sheet.oninput = refresh;
   refresh();
   function reportText() {
     const lines = [
-      "TELAROS Cable Lab · Personal worksheet",
+      t("TELAROS Cable Lab · Personal worksheet"),
       one("h1").textContent,
       new Date().toISOString(),
       location.origin + location.pathname,
@@ -61,7 +61,7 @@ if (sheet) {
       "",
       one("#notes").value,
       "",
-      "User-entered observations. No product certification is implied.",
+      t("User-entered observations. No product certification is implied."),
     ];
     return lines.join("\r\n");
   }

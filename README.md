@@ -18,3 +18,22 @@ See [research and release criteria](RESEARCH.md) and [deployment](DEPLOY.md). Th
 - projects.mjs: application paths and reference designs. Keep family and option order stable because saved project records use their indices.
 - sections.mjs and build.mjs: static page generation, search, PDF and sitemap
 - assets/site.js: selection, route calculations and local project list. No data is submitted to TELAROS.
+
+## Languages
+
+The US storefront uses English at the root, Japanese at /ja/, Korean at /ko/ and Simplified Chinese at /zh/. Links carry the chosen language. All versions share one local project list and search Amazon US using the English configuration names.
+
+Edit English source copy and update the matching keys in locales/{ja,ko,zh}.json. Use double-quoted literal calls such as `t("Edit")` for client messages. The build normalizes whitespace and checks translations, internal links, canonical URLs, alternates and sitemap coverage. Keep numeric values, units and HDMI certification names intact. The translations began as machine drafts with editorial revisions and need native technical review.
+
+The PDF fonts are subsets of Noto Sans CJK Regular (SIL OFL 1.1). When translated PDF text adds new characters, regenerate the subsets with fonttools and the Noto Sans CJK Regular collection before building.
+
+```sh
+n=0
+for lang in ja ko zh; do
+  pyftsubset /usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc \
+    --font-number=$n --text-file=locales/$lang.json \
+    --unicodes=U+0020-007E,U+00B7,U+00D7,U+03A9,U+2192 \
+    --output-file=locales/fonts/$lang.otf
+  n=$((n+1))
+done
+```
