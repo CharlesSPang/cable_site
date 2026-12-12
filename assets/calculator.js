@@ -74,7 +74,7 @@ function speaker() {
   const chart = rows
     .map((value, k) => {
       const ratio = (value / impedance) * 100;
-      return `<div class="gauge"><span>${projects[3].options[k][0]}</span><strong>${value.toFixed(3)} Ω · ${ratio.toFixed(2)}%</strong><meter aria-label="Resistance ratio for ${projects[3].options[k][0]}" min="0" max="${Math.max(10, (rows[0] / impedance) * 100)}" value="${ratio}"></meter></div>`;
+      return `<div class="gauge${choice === k ? " recommended" : ""}"><span>${projects[3].options[k][0]}</span><strong>${value.toFixed(3)} Ω · ${ratio.toFixed(2)}%</strong><meter aria-label="Resistance ratio for ${projects[3].options[k][0]}" min="0" max="${Math.max(10, (rows[0] / impedance) * 100)}" value="${ratio}"></meter></div>`;
     })
     .join("");
   return {
@@ -108,3 +108,12 @@ function updateTool() {
 }
 document.querySelector("#settings").oninput = updateTool;
 updateTool();
+
+document.querySelector("#resetTool").onclick = () => {
+  for (const control of [first, second]) {
+    if (control.tagName === "SELECT") control.selectedIndex = 0;
+    else control.value = control.defaultValue;
+  }
+  updateTool();
+  first.focus({ preventScroll: true });
+};

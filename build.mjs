@@ -1,3 +1,4 @@
+import { guidePage } from "./editorial.mjs";
 import { labs, directory, labPage, anatomy } from "./lab.mjs";
 import {
   selectors,
@@ -99,10 +100,10 @@ const results = [
   ...guides.map(([i, id, title]) => [id, title, cables[i].name]),
 ];
 const dialogs = `
-<dialog id="search"><button class="close" aria-label="Close">×</button><h2>Search TELAROS</h2>
+<dialog id="search" aria-label="Search TELAROS"><button class="close" aria-label="Close">×</button><h2>Search TELAROS</h2>
 <input type="search" placeholder="Try Cat6, gaming or speaker wire" aria-label="Search cables and guides">
-<div id="results">${results.map(([id, label, keys]) => `<a href="/${id}" data-keys="${keys}">${label} ${arrow}</a>`).join("")}</div><p hidden>No matches. Try a connector or application.</p></dialog>
-<dialog id="bulk"><button class="close" aria-label="Close">×</button><h2>Bulk inquiry</h2><p>Prepare a request to share with the seller through Amazon’s “Ask a question” option.</p>
+<div id="resultCount" role="status"></div><div id="results">${results.map(([id, label, keys]) => `<a href="/${id}" data-keys="${keys}">${label} ${arrow}</a>`).join("")}</div><p hidden>No matches. Try a connector or application.</p></dialog>
+<dialog id="bulk" aria-label="Bulk inquiry"><button class="close" aria-label="Close">×</button><h2>Bulk inquiry</h2><p>Prepare a request to share with the seller through Amazon’s “Ask a question” option.</p>
 <form><label>Cable family<select>${cables.map((c) => `<option>${c.name}</option>`).join("")}</select></label>
 <label>Quantity<input required type="number" min="1" max="999999" value="50"></label>
 <label>Length, specifications and delivery needs<textarea required maxlength="900"></textarea></label>
@@ -117,8 +118,8 @@ function page(id, title, description, body) {
 <script defer src="/events.js"></script><link rel="icon" href="/icon.svg">
 <link rel="preload" href="/font.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css"><script defer src="/data.js"></script><script defer src="/site.js"></script>${body.includes('class="anatomy"') ? '<script defer src="/lab.js"></script>' : ""}</head>
-<body>${utility}<header><div class="wrap bar">${brand}${nav}<div class="actions">${search}${saved}${shop}<button id="menu" aria-expanded="false" aria-label="Menu">☰</button></div></div></header>
-<main>${crumb}${body}</main><footer><div class="wrap"><div class="bar">${brand}${bulk}</div>${footer}
+<body data-page="${id}"><a class="skip" href="#content">Skip to content</a>${utility}<header><div class="wrap bar">${brand}${nav}<div class="actions">${search}${saved}${shop}<button id="menu" aria-expanded="false" aria-label="Menu">☰</button></div></div></header>
+<main id="content" tabindex="-1">${crumb}${body}</main><footer><div class="wrap"><div class="bar">${brand}<div class="foot-actions">${bulk}<button id="top" aria-label="Back to top">↑</button></div></div>${footer}
 <p>© 2026 TELAROS &nbsp; / &nbsp; United States &nbsp; · &nbsp; Shipping, free delivery eligibility and returns vary by Amazon listing and destination.</p></div></footer>${dialogs}</body></html>`,
   );
 }
@@ -147,12 +148,7 @@ page(
   academy(true),
 );
 for (const [i, id, title, ...paragraphs] of guides) {
-  page(
-    id,
-    title,
-    paragraphs[0],
-    `<article data-family="${i}"><div class="kicker">TELAROS Cable Academy</div><h1>${title}</h1><img class="lead" src="/room${i}.webp" alt="">${paragraphs.map((p, k) => `<div class="check"><b>0${k + 1}</b><p>${p}</p></div>`).join("")}${toolLink(i)}<a class="cta" href="/${cables[i].id}">Explore ${cables[i].name} →</a><p><a href="/setup-${cables[i].id}">${projects[i].title} →</a></p></article>`,
-  );
+  page(id, title, paragraphs[0], guidePage(i, id, title, paragraphs));
 }
 for (const [i, c] of cables.entries()) {
   const initial = [1, 2, 0, 0][i];
@@ -227,8 +223,9 @@ for (const [i, c] of cables.entries()) {
     c.id,
     c.name,
     c.text,
-    `<section class="wrap detail section" data-family="${i}"><div class="gallery"><img src="/p${i}.webp" alt="${c.name} example">
+    `<section class="wrap detail section" data-family="${i}"><div class="gallery"><button class="enlarge" aria-label="Enlarge product image"><img src="/p${i}.webp" alt="${c.name} example"><span aria-hidden="true">＋</span></button>
 <div>${join(["p" + i, "room" + i, labs[i].image], (image, k) => `<button aria-pressed="${!k}"><img src="/${image}.webp" alt="${["Connector", "Application", "Construction"][k]} view"></button>`)}</div><small>Illustrative images · Family reference</small></div>
+<dialog id="viewer" aria-label="Product images"><button class="close" aria-label="Close">×</button><img alt=""><div><button aria-label="Previous image">←</button><span aria-live="polite"></span><button aria-label="Next image">→</button></div></dialog>
 <div><a href="/#catalog">← Products</a><h1>${c.name}</h1><p>${c.text}</p>
 <label>Reference configuration<select id="configuration">${join(projects[i].options, ([t], k) => `<option value="${k}" ${k === initial ? "selected" : ""}>${t}</option>`)}</select></label>
 <a href="#compare">Compare 3 configurations ↓</a>
@@ -271,7 +268,7 @@ page(
   "404",
   "Page not found",
   "Return to the cable catalog.",
-  '<article><h1>Page not found</h1><a href="/">Back to TELAROS →</a></article>',
+  '<section class="feature"><img src="/hero1.webp" alt=""><div class="wrap"><div class="kicker">Error 404</div><h1>Page not found</h1><p>Find a cable by device or browse the catalog.</p><div class="links"><a class="cta" href="/finder">Find my cable →</a><a href="/#catalog">Browse products</a></div></div></section>',
 );
 writeFileSync(
   "dist/sitemap.xml",

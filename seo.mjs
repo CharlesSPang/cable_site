@@ -1,3 +1,4 @@
+import { editorial } from "./editorial.mjs";
 import { guides, cables } from "./catalog.mjs";
 import { selectors } from "./selection-tools.mjs";
 const origin = "https://telaros.co";
@@ -25,17 +26,19 @@ export function metadata(id, title, description) {
   const image =
     origin +
     "/" +
-    (article || id.startsWith("setup-")
-      ? "room" + family
-      : family === 3
-        ? "copper"
-        : family >= 0
-          ? "hero" + family
-          : id === "about"
-            ? "studio"
-            : id === "tools"
-              ? "copper"
-              : "cover") +
+    (article
+      ? editorial[id][0]
+      : id.startsWith("setup-")
+        ? "room" + family
+        : family === 3
+          ? "copper"
+          : family >= 0
+            ? "hero" + family
+            : id === "about"
+              ? "studio"
+              : id === "tools"
+                ? "copper"
+                : "cover") +
     ".webp";
   const indexable = !["404", "project"].includes(id);
   const parent = id.startsWith("lab-")

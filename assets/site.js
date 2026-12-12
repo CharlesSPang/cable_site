@@ -1,11 +1,42 @@
 const one = (selector) => document.querySelector(selector);
 const all = (selector) => [...document.querySelectorAll(selector)];
 const menu = one("#menu");
-menu.onclick = () =>
-  menu.setAttribute("aria-expanded", one("header").classList.toggle("open"));
+const header = one("header");
+const mobile = matchMedia("(max-width:1080px)");
+function toggleMenu(open) {
+  header.classList.toggle("open", open);
+  menu.setAttribute("aria-expanded", open);
+  menu.textContent = open ? "×" : "☰";
+  if (!open) closeMenus();
+}
+menu.onclick = () => {
+  const opening = !header.classList.contains("open");
+  toggleMenu(opening);
+  if (opening) one("nav summary").focus({ preventScroll: true });
+};
+mobile.onchange = () => toggleMenu(false);
 one("header nav").onclick = (e) => {
-  if (!e.target.closest("a")) return;
-  if (menu.getAttribute("aria-expanded") === "true") menu.click();
+  if (e.target.closest("a")) toggleMenu(false);
+};
+document.addEventListener("click", (e) => {
+  if (!header.contains(e.target)) toggleMenu(false);
+});
+header.addEventListener("focusout", (e) => {
+  if (e.relatedTarget && !header.contains(e.relatedTarget)) toggleMenu(false);
+});
+for (const link of all("header nav a,footer a")) {
+  if (link.pathname === location.pathname)
+    link.setAttribute("aria-current", "page");
+}
+const compact = matchMedia("(max-width:760px)");
+function footerLayout() {
+  all(".directory details").forEach((el) => (el.open = !compact.matches));
+}
+compact.onchange = footerLayout;
+footerLayout();
+one("#top").onclick = () => {
+  window.scrollTo(0, 0);
+  one("header .brand").focus({ preventScroll: true });
 };
 for (const trigger of all("[data-open]")) {
   trigger.onclick = () => {
@@ -31,21 +62,70 @@ for (const trigger of all("[data-open]")) {
       }
       if (chosen || type) one("#draft").hidden = true;
     }
+    toggleMenu(false);
     dialog.showModal();
     dialog.querySelector("input,select").focus();
   };
 }
 for (const dialog of all("dialog")) {
+  dialog.addEventListener("click", (e) => {
+    if (e.target !== dialog) return;
+    const r = dialog.getBoundingClientRect();
+    if (
+      e.clientX < r.left ||
+      e.clientX > r.right ||
+      e.clientY < r.top ||
+      e.clientY > r.bottom
+    )
+      dialog.close();
+  });
   dialog.querySelector(".close").onclick = () => dialog.close();
 }
-one("#search input").oninput = (event) => {
-  const terms = event.target.value.toLowerCase().trim().split(/\s+/);
-  for (const item of all("[data-keys]")) {
-    const content = (item.dataset.keys + " " + item.textContent).toLowerCase();
-    item.hidden = !terms.every((word) => content.includes(word));
+const searchBox = one("#search input");
+const results = all("[data-keys]");
+const normalize = (value) => value.toLowerCase().replace(/[^a-z0-9]+/g, "");
+function search() {
+  const terms = searchBox.value.trim().split(/\s+/).map(normalize);
+  const matches = results.filter((item) => {
+    const key = normalize(item.dataset.keys + " " + item.textContent);
+    item.hidden = !terms.every((term) => key.includes(term));
+    return !item.hidden;
+  });
+  one("#search p").hidden = matches.length > 0;
+  one("#resultCount").textContent =
+    matches.length + " " + (matches.length === 1 ? "result" : "results");
+  one("#results").scrollTop = 0;
+}
+searchBox.oninput = search;
+search();
+one("#search").onkeydown = (e) => {
+  const matches = results.filter((item) => !item.hidden);
+  if (e.key === "Enter" && e.target === searchBox) {
+    e.preventDefault();
+    matches[0]?.click();
+  } else if (["ArrowDown", "ArrowUp"].includes(e.key)) {
+    e.preventDefault();
+    const index = matches.indexOf(document.activeElement);
+    const next = e.key === "ArrowDown" ? index + 1 : index - 1;
+    (matches[next] || searchBox).focus();
   }
-  one("#search p").hidden = !!one("[data-keys]:not([hidden])");
 };
+one("#results").onclick = (e) => {
+  if (e.target.closest("a")) one("#search").close();
+};
+document.addEventListener("keydown", (e) => {
+  if (
+    e.key === "/" &&
+    !e.ctrlKey &&
+    !e.metaKey &&
+    !e.altKey &&
+    !one("dialog[open]") &&
+    !e.target.matches("input,textarea,select")
+  ) {
+    e.preventDefault();
+    one("[data-open=search]").click();
+  }
+});
 const form = one("#bulk form");
 const family = one("[data-family]");
 if (family)
@@ -103,11 +183,10 @@ if (one(".hero")) {
   all(".rounds button").forEach(
     (button, i) => (button.onclick = () => show(current + (i ? 1 : -1))),
   );
-  let start;
-  one(".hero").ontouchstart = (e) => (start = e.touches[0].clientX);
-  one(".hero").ontouchend = (e) => {
-    const delta = e.changedTouches[0].clientX - start;
-    if (Math.abs(delta) > 70) show(current + (delta < 0 ? 1 : -1));
+  onSwipe(one(".hero"), (step) => show(current + step));
+  one(".hero").onkeydown = (e) => {
+    if (e.key === "ArrowLeft") show(current - 1);
+    if (e.key === "ArrowRight") show(current + 1);
   };
   function filter(index) {
     all("[data-tab]").forEach((b, i) =>
@@ -116,7 +195,7 @@ if (one(".hero")) {
     all("[data-panel]").forEach((panel, i) => (panel.hidden = i !== index));
   }
   all("[data-tab]").forEach((button, i) => (button.onclick = () => filter(i)));
-  if (location.search === "?by=scene") filter(1);
+  if (new URLSearchParams(location.search).get("by") === "scene") filter(1);
 }
 function closeMenus(except) {
   all("nav details").forEach((item) => {
@@ -128,18 +207,66 @@ document.addEventListener("click", (e) =>
 );
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
-    closeMenus();
-    if (menu.getAttribute("aria-expanded") === "true") menu.click();
+    const opened = one("nav details[open] summary");
+    if (opened) {
+      closeMenus();
+      opened.focus();
+    } else if (menu.getAttribute("aria-expanded") === "true") {
+      toggleMenu(false);
+      menu.focus();
+    }
   }
 });
-if (one("#topic"))
-  one("#topic").onchange = (e) => {
-    all("[data-topic]").forEach(
-      (el) =>
-        (el.hidden = !!e.target.value && el.dataset.topic !== e.target.value),
+function onSwipe(element, change) {
+  let start;
+  element.addEventListener(
+    "touchstart",
+    (e) => {
+      start = e.touches.length === 1 ? e.touches[0] : null;
+    },
+    { passive: true },
+  );
+  element.addEventListener("touchend", (e) => {
+    if (!start) return;
+    const end = e.changedTouches[0],
+      dx = end.clientX - start.clientX,
+      dy = end.clientY - start.clientY;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5)
+      change(dx < 0 ? 1 : -1);
+    start = null;
+  });
+}
+const filters = all("[data-filter]");
+function applyFilter(key) {
+  filters.forEach((b) =>
+    b.setAttribute("aria-pressed", b.dataset.filter === key),
+  );
+  all("[data-topic]").forEach(
+    (a) => (a.hidden = key !== "-1" && a.dataset.topic !== key),
+  );
+}
+if (filters.length) {
+  const restore = () =>
+    applyFilter(
+      String(
+        families.findIndex(
+          (c) => c.id === new URLSearchParams(location.search).get("topic"),
+        ),
+      ),
     );
-  };
-
+  filters.forEach(
+    (b) =>
+      (b.onclick = () => {
+        const url = new URL(location.href);
+        const key = b.dataset.filter;
+        if (key === "-1") url.searchParams.delete("topic");
+        else url.searchParams.set("topic", families[key].id);
+        history.replaceState(null, "", url);
+        applyFilter(key);
+      }),
+  );
+  restore();
+}
 const storageKey = "telaros-project-v1";
 function readList() {
   try {
@@ -215,6 +342,7 @@ if (finder) {
       output.textContent = "Check the route and quantity fields.";
       return;
     }
+    one("#matchImage").src = "/p" + family.selectedIndex + ".webp";
     const i = family.selectedIndex,
       k = variant.selectedIndex;
     const [title, , spec, ends, check] = projects[i].options[k];
@@ -282,11 +410,12 @@ function renderProject() {
     items
       .map((item, i) => {
         const [name, spec, ends, feet, count] = fields(item);
-        return `<div class="line"><a href="/${families[item.family].id}#choice-${item.variant}">${name}</a><span>${spec}<br>${ends}</span><strong>${feet} ft × ${count}</strong><button data-edit="${i}" aria-expanded="false">Edit</button><button data-remove="${i}">Remove</button>
+        return `<div class="line"><img alt="" src="/p${item.family}.webp"><a href="/${families[item.family].id}#choice-${item.variant}">${name}</a><span>${spec}<br>${ends}</span><strong>${feet} ft × ${count}</strong><button data-edit="${i}" aria-expanded="false">Edit</button><button data-remove="${i}">Remove</button>
 <form hidden class="edit-line"><label>Feet per run<input type="number" name="feet" min="0.1" max="${item.family === 0 ? 328 : 66000}" step="0.1" required value="${feet}"></label><label>Quantity<input type="number" name="quantity" min="1" max="9999" required value="${count}"></label><button class="cta">Save changes</button></form></div>`;
       })
       .join("") ||
-    "<h3>Your project is empty.</h3><p>Use the cable finder to save a length and quantity.</p>";
+    '<div class="empty"><img src="/cover.webp" alt=""><div><h3>Your project is empty</h3><p>Choose a cable, set a length and save your first run.</p><a class="cta" href="/finder">Find my cable →</a></div></div>';
+  one("#items ~ .links").hidden = !items.length;
   one("#quote").hidden = one("#export").hidden = !items.length;
   all("[data-edit]").forEach((button, i) => {
     const editor = button.parentElement.querySelector("form");
@@ -375,6 +504,9 @@ if (configuration) {
   const detail = projects[i];
   const update = () => {
     const k = configuration.selectedIndex;
+    all(".variants > div").forEach((card, n) =>
+      card.classList.toggle("selected", n === k),
+    );
     const [name, use, spec, ends, check] = detail.options[k];
     one(".detail dl").innerHTML = [
       ["Best for", use],
@@ -401,15 +533,42 @@ if (configuration) {
   const choice = location.hash.match(/^#choice-([0-2])$/);
   if (choice) configuration.selectedIndex = Number(choice[1]);
   update();
-  all(".gallery button").forEach(
-    (button) =>
-      (button.onclick = () => {
-        const img = button.querySelector("img");
-        one(".gallery > img").src = img.src;
-        one(".gallery > img").alt = img.alt;
-        all(".gallery button").forEach((b) =>
-          b.setAttribute("aria-pressed", b === button),
-        );
-      }),
+  const thumbs = all(".gallery > div button");
+  const viewer = one("#viewer");
+  let active = 0;
+  function selectView(k) {
+    active = (k + thumbs.length) % thumbs.length;
+    const img = thumbs[active].querySelector("img");
+    for (const target of all(".enlarge img,#viewer img")) {
+      target.src = img.src;
+      target.alt = img.alt;
+    }
+    one("#viewer span").textContent =
+      active + 1 + " / " + thumbs.length + " · " + img.alt;
+    thumbs.forEach((b, index) =>
+      b.setAttribute("aria-pressed", active === index),
+    );
+  }
+  thumbs.forEach((btn, index) => (btn.onclick = () => selectView(index)));
+  one(".enlarge").onclick = () => {
+    selectView(active);
+    viewer.showModal();
+  };
+  all("#viewer div button").forEach(
+    (btn, index) => (btn.onclick = () => selectView(active + (index ? 1 : -1))),
   );
+  for (const el of [viewer, one(".gallery")]) {
+    onSwipe(el, (step) => selectView(active + step));
+    el.onkeydown = (e) => {
+      if (e.key === "ArrowLeft") selectView(active - 1);
+      if (e.key === "ArrowRight") selectView(active + 1);
+    };
+  }
+  window.addEventListener("hashchange", () => {
+    const match = location.hash.match(/^#choice-([0-2])$/);
+    if (match) {
+      configuration.selectedIndex = Number(match[1]);
+      update();
+    }
+  });
 }

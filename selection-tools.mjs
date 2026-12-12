@@ -123,7 +123,7 @@ export function toolPage(s, i) {
     )
     .join("");
   return `<section class="bench" data-family="${i}"><div class="wrap"><div><div class="kicker">Cable tools / ${c.name}</div><h1>${s.title}</h1><p>${s.description}</p></div><img src="/${photo(i)}.webp" alt="${c.name} detail" fetchpriority="high"></div></section>
- <div class="wrap instrument"><div id="settings"><h2>Your setup</h2>${inputs}</div><div class="reading"><small>Selection guide</small><div id="recommend" aria-live="polite"></div><noscript>Enable JavaScript for a custom result or use the reference table below.</noscript></div></div>
+ <div class="wrap instrument"><div id="settings"><div class="heading"><h2>Your setup</h2><button type="button" id="resetTool">Reset</button></div>${inputs}</div><div class="reading"><small>Selection guide</small><div id="recommend" aria-live="polite"></div><noscript>Enable JavaScript for a custom result or use the reference table below.</noscript></div></div>
  <div class="wrap reference"><div><h2>${s.question}</h2><p>${s.answer}</p><h3>Worked example</h3><p>${s.example}</p><h3>Before you order</h3><p>${s.avoid}</p>${s.source ? `<a href="${s.source[1]}">${s.source[0]} →</a>` : ""}</div>
  <div><h2>Quick reference</h2>${projects[i].options.map(([t, use, spec]) => `<div class="refrow"><strong>${t}</strong><p>${use} · ${spec}</p></div>`).join("")}<a href="/${c.id}#compare">Compare ${c.name} →</a><a href="/${guide[1]}">${guide[2]} →</a><a href="/tools">All cable tools →</a></div></div><script defer src="/calculator.js"></script>`;
 }

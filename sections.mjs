@@ -1,3 +1,4 @@
+import { editorial } from "./editorial.mjs";
 import { toolLink } from "./selection-tools.mjs";
 import { cables, guides } from "./catalog.mjs";
 import { projects } from "./projects.mjs";
@@ -35,7 +36,7 @@ const groups = [
     ],
   ],
 ];
-export const nav = `<nav>${join(groups, ([title, items]) => `<details><summary>${title}</summary><div>${join(items, ([path, text]) => link(path, text))}</div></details>`)}<a href="/about">About</a></nav>`;
+export const nav = `<nav id="primary" aria-label="Main">${join(groups, ([title, items]) => `<details><summary>${title}</summary><div>${join(items, ([path, text]) => link(path, text))}</div></details>`)}<a href="/about">About</a><a class="menu-shop" href="https://www.amazon.com/s?k=TELAROS">Shop on Amazon ↗</a></nav>`;
 export const footer = `<div class="directory">${join(
   [
     ...groups,
@@ -49,7 +50,7 @@ export const footer = `<div class="directory">${join(
     ],
   ],
   ([t, items]) =>
-    `<div><h3>${t}</h3>${join(items, ([id, title]) => `<a href="/${id}">${title}</a>`)}</div>`,
+    `<details open><summary>${t}</summary>${join(items, ([id, title]) => `<a href="/${id}">${title}</a>`)}</details>`,
 )}</div>`;
 export const utility =
   '<div class="utility"><div class="wrap"><span>United States &nbsp; / &nbsp; English</span><a href="/standards">Technical documents</a><a href="/support">Support</a><button data-open="bulk">Bulk inquiry →</button></div></div>';
@@ -111,10 +112,13 @@ ${join(
 </section>`;
 export const story = `<section class="feature copper">${picture("copper", "Copper speaker wire")}<div class="wrap"><div class="kicker">Speaker wire calculator</div><h2>12, 14 or 16 AWG?</h2><p>Compare copper wire resistance for your speaker impedance and the distance across your room.</p><div class="links"><a class="cta" href="/speaker-wire-gauge-calculator">Calculate wire gauge →</a><a href="/tools">All cable tools</a></div></div></section>`;
 export function lessons(items) {
-  return `<div class="lessons">${join(items, ([i, id, title, lead]) => `<a data-topic="${i}" href="/${id}">${picture(["hero0", "hero1", "hero2", "room3"][i])}<small>${cables[i].name}</small><h3>${title}</h3><p>${lead}</p><strong>Read guide →</strong></a>`)}</div>`;
+  return `<div class="lessons">${join(items, ([i, id, title, lead]) => `<a data-topic="${i}" href="/${id}">${picture(editorial[id][0])}<small>${cables[i].name}</small><h3>${title}</h3><p>${lead}</p><strong>Read guide →</strong></a>`)}</div>`;
 }
 export function academy(all) {
-  return `<section class="wrap section"><div class="heading">${all ? '<h1>Cable Academy</h1><label>Topic <select id="topic"><option value="">All guides</option>' + join(cables, (c, i) => `<option value="${i}">${c.name}</option>`) + "</select></label>" : "<h2>Cable Academy</h2>" + link("academy", "All guides")}</div>${lessons(all ? guides : guides.filter((_, i) => [0, 3, 7].includes(i)))}</section>`;
+  const controls = all
+    ? `<div class="kicker">Buying & installation guides</div><h1>Cable Academy</h1><div class="topics">${join(["All guides", ...cables.map((c) => c.name)], (t, i) => `<button data-filter="${i - 1}" aria-pressed="${!i}">${t}</button>`)}</div>`
+    : `<div class="heading"><h2>Cable Academy</h2>${link("academy", "All guides")}</div>`;
+  return `<section class="wrap section">${controls}${lessons(all ? guides : guides.filter((_, i) => [0, 3, 7].includes(i)))}</section>`;
 }
 export const tools = `<section class="tools"><div class="wrap">${join(
   library.filter(([id]) => id !== "project"),
@@ -135,17 +139,17 @@ export function comparison(i) {
   return `<section class="wrap specs" id="compare"><div class="kicker">Selection reference</div><h2>Compare ${c.name.toLowerCase()}</h2><p>${i === 3 ? "Nominal copper conductor resistance at 20 °C, one way. Stranding and temperature can change actual values." : "Reference configurations. Verify performance and availability for the exact listing."}</p>
  <div class="variants">${join(p.options, ([t, use, spec, ends, check], k) => `<div id="choice-${k}"><small>${use}</small><h3>${t}</h3><strong>${spec}</strong><p>${ends}</p><p>${check}</p><a href="/finder?type=${i}&option=${k}">Set length & quantity →</a></div>`)}</div></section>`;
 }
-export const standards = `<section class="wrap section"><h1>Standards & downloads</h1><p>These family guides explain what to request from the seller. Model-specific certificates must match the item and length you buy.</p>
-${join(projects, (p, i) => `<div class="standard" id="${cables[i].id}"><h2>${p.mark}</h2><div><p>${p.evidence}</p><div class="links"><a download href="/${cables[i].id}.pdf">${cables[i].name} PDF ↓</a>${cables[i].source ? `<a href="${cables[i].source}">Official resource →</a>` : link("aux-to-rca", "Compatibility guide")}</div>${link(cables[i].id + "#compare", "Compare configurations")}</div></div>`)}</section>`;
+export const standards = `<section class="wrap section"><div class="kicker">Technical library</div><h1>Standards & downloads</h1><p>These family guides explain what to request from the seller. Model-specific certificates must match the item and length you buy.</p>
+${join(projects, (p, i) => `<div class="standard" id="${cables[i].id}"><div class="doc-title"><img src="/p${i}.webp" alt="" loading="lazy"><h2>${p.mark}</h2></div><div><p>${p.evidence}</p><div class="links"><a download href="/${cables[i].id}.pdf">${cables[i].name} PDF ↓</a>${cables[i].source ? `<a href="${cables[i].source}">Official resource →</a>` : link("aux-to-rca", "Compatibility guide")}</div>${link(cables[i].id + "#compare", "Compare configurations")}</div></div>`)}</section>`;
 export const finder = `<section class="wrap section"><div class="kicker">Planning tools</div><h1>Cable finder</h1><div class="layout">
 <form id="finder"><label>1. What are you connecting?<select name="family">${join(projects, (p, i) => `<option value="${i}">${p.path[0]} to ${p.path[2]}</option>`)}</select></label>
 <label>2. Which setup matches yours?<select name="variant"></select></label>
 <fieldset><legend>3. Measure the route</legend><p>Follow corners and vertical drops. Enter the one-way distance per cable.</p>
 <div class="pair"><label>Distance<input name="distance" type="number" value="6" min="0.1" max="10000" step="0.1" required></label><label>Unit<select name="unit"><option value="ft">Feet</option><option value="m">Meters</option></select></label></div>
 <div class="pair"><label>Extra length (%)<input name="extra" type="number" value="10" min="0" max="100" required></label><label>Cable count<input name="count" type="number" value="1" min="1" max="9999" required></label></div></fieldset></form>
-<aside><small>Selection reference</small><div id="match" aria-live="polite"></div><button form="finder" class="cta">Add to project +</button><a href="/project">View project list →</a><p role="status"></p></aside></div></section>`;
-export const project = `<section class="wrap section"><h1>Project list</h1><p>Saved in this browser. Lengths include your allowance. Confirm stock lengths and model numbers with the seller.</p><strong id="totals" hidden></strong><div id="items"></div><p role="status"></p><div class="links"><a href="/finder">Add another cable →</a><button id="export">Download CSV ↓</button><button class="cta" id="quote">Prepare bulk inquiry →</button></div></section>`;
-export const support = `<article><div class="kicker">Customer support</div><h1>Buying through Amazon US</h1><h3>Find an exact match</h3><p>Check the brand, connectors, length, quantity and seller on the product page. Use the selected variant’s delivery estimate and return terms for your ZIP code. Search results can include other brands.</p><a class="cta" href="https://www.amazon.com/s?k=TELAROS">Search Amazon US →</a>
-<h3>Orders, returns & replacements</h3><p>Open Your Orders, select the item and choose the available return or support option. For a connection issue, include both device models, the ports used and what happened with a known-good cable.</p><a href="https://www.amazon.com/gp/your-account/order-history">Go to Your Orders →</a>
-<h3>Bulk pricing and documentation</h3><p>Build a list by cable type and length. Copy the request and send it via the seller profile’s Ask a Question link. Include any required listing or test report.</p>${link("project", "Open project list")}
+<aside><small>Selection reference</small><img id="matchImage" alt="" src="/p0.webp"><div id="match" aria-live="polite"></div><button form="finder" class="cta">Add to project +</button><a href="/project">View project list →</a><p role="status"></p></aside></div></section>`;
+export const project = `<section class="wrap section"><div class="kicker">Planning tools</div><h1>Project list</h1><p>Saved in this browser. Lengths include your allowance. Confirm stock lengths and model numbers with the seller.</p><strong id="totals" hidden></strong><div id="items"></div><p role="status"></p><div class="links"><a href="/finder">Add another cable →</a><button id="export">Download CSV ↓</button><button class="cta" id="quote">Prepare bulk inquiry →</button></div></section>`;
+export const support = `<article><div class="kicker">Customer support</div><h1>Buying through Amazon US</h1><div class="topics"><a href="#orders">Orders & returns</a><a href="#volume">Bulk pricing</a><a href="#privacy">Privacy</a></div><h3>Find an exact match</h3><p>Check the brand, connectors, length, quantity and seller on the product page. Use the selected variant’s delivery estimate and return terms for your ZIP code. Search results can include other brands.</p><a class="cta" href="https://www.amazon.com/s?k=TELAROS">Search Amazon US →</a>
+<h3 id="orders">Orders, returns & replacements</h3><p>Open Your Orders, select the item and choose the available return or support option. For a connection issue, include both device models, the ports used and what happened with a known-good cable.</p><a href="https://www.amazon.com/gp/your-account/order-history">Go to Your Orders →</a>
+<h3 id="volume">Bulk pricing and documentation</h3><p>Build a list by cable type and length. Copy the request and send it via the seller profile’s Ask a Question link. Include any required listing or test report.</p>${link("project", "Open project list")}
 <h3 id="privacy">Privacy</h3><p>Search and calculations run on your device. Campaign labels are kept for this tab’s session to identify which link brought you here. Project selections are stored in this browser until you remove them or clear site data. Inquiry drafts stay on the page until you share them. Cloudflare processes web requests for delivery and security. Amazon handles orders and seller messages under its own privacy terms.</p></article>`;
