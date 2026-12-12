@@ -1,6 +1,12 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "telaros-site",
+  "name": "curly-disk-4b71",
+  "main": "src/worker.js",
   "compatibility_date": "2025-10-01",
-  "assets": { "directory": "./dist", "not_found_handling": "404-page" }
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": true
+  }
 }
